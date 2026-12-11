@@ -6,7 +6,7 @@ import { isMindARTargetAvailable } from '../src/utils/camera';
 
 const origin = 'https://senal.test';
 const worker = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-const activeCache = 'senal-nativa-pwa-v10-release';
+const activeCache = 'senal-nativa-pwa-v11-release';
 const target = '/ar/targets.mind';
 
 function offlineWorker() {
@@ -67,6 +67,8 @@ test('worker caches a complete shell, the AR assets and only deletes old app cac
   }
   const result = await sw.fetch({ url: origin + '/app?sn=station', method: 'GET', mode: 'navigate', headers: new Headers() });
   assert.equal(await result?.text(), '/index.html');
+  const viewer = await sw.fetch({ url: origin + '/ar/viewer.html', method: 'GET', mode: 'navigate', headers: new Headers() });
+  assert.equal(await viewer?.text(), '/ar/viewer.html');
   assert.equal(sw.fetch({ url: 'https://www.googleapis.com/drive/v3/files', method: 'GET', headers: new Headers() }), undefined);
   assert.equal(sw.fetch({ url: origin + '/api/identify-bird', method: 'POST', headers: new Headers() }), undefined);
   const range = await sw.fetch({ url: origin + target, method: 'GET', headers: new Headers({ Range: 'bytes=0-2' }) });

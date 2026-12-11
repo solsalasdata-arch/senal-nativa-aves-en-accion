@@ -33,6 +33,7 @@ const bundle = await build({
       builder.onLoad({ filter: /.*/, namespace: 'test-components' }, args => ({ contents: args.path === 'useModalEscape'
         ? 'export const useModalEscape = () => {};'
         : args.path === 'PWAInstallButton' ? 'export const OfflineIndicator = "OfflineIndicator";'
+        : args.path === 'lazyViews' ? 'export const GoogleDriveModal = "GoogleDriveModal", SightingSimulationModal = "SightingSimulationModal", TriviaAndBirdGuideModal = "TriviaAndBirdGuideModal";'
         : `export const ${args.path === 'ui' ? 'ModalHeader' : args.path} = ${JSON.stringify(args.path)};`, loader: 'js' }));
     }
   }]
@@ -75,17 +76,30 @@ function harness(initial?: PlayerProfile[]) {
   };
   let tree: any;
   const render = () => { cursor = 0; effects.length = 0; tree = App(); };
-  const find = (name: string, node = tree): any => {
+  const findElement = (name: string, node = tree): any => {
     if (!node) return;
-    if (Array.isArray(node)) return node.map(n => n == null ? undefined : find(name, n)).find(Boolean);
-    if (node.type === name) return node.props;
-    return node.props?.children == null ? undefined : find(name, node.props.children);
+    if (Array.isArray(node)) return node.map(n => n == null ? undefined : findElement(name, n)).find(Boolean);
+    if (node.type === name) return node;
+    return node.props?.children == null ? undefined : findElement(name, node.props.children);
   };
+  const find = (name: string) => findElement(name)?.props;
   render();
-  return { render, find, effects, profiles, data, block(value: boolean, profileOnly = false) { blocked = value ? profileOnly ? 'profiles' : 'all' : false; },
+  return { render, find, findElement, effects, profiles, data, block(value: boolean, profileOnly = false) { blocked = value ? profileOnly ? 'profiles' : 'all' : false; },
     current: () => loadProfilesList().find(p => p.id === profiles[0].id)! };
 }
 const observation = { source: 'field' as const, birdName: 'Ave', scientificName: 'Avis test', trailName: '', notes: '' };
+
+test('switching profiles changes the React key of the retained trivia view', () => {
+  const first = createDefaultProfile('Ana');
+  const second = { ...createDefaultProfile('Omar'), id: 'second-player' };
+  const app = harness([first, second]);
+  const trivia = () => app.findElement('TriviaAndBirdGuideModal');
+  assert.equal(trivia().key, first.id);
+  assert.equal(app.find('MiroFlowAndAvatarModal').onSelectProfile(second.id).saved, true);
+  app.render();
+  assert.equal(trivia().props.playerProfile.id, second.id);
+  assert.equal(trivia().key, second.id);
+});
 test('restoring inline legacy photos migrates them without changing profile ID or waiting for reload', async () => {
   const app = harness();
   const migrationEffect = app.effects.find(effect => effect.toString().includes('migratingProfiles'))!;
@@ -306,12 +320,22 @@ test('App stores companion/XR photo refs, cleans failed saves and rewards a capt
     const before = app.current();
     const photos = before.photos!.map(ref => ({ ref, dataUrl: app.data.get(`senial_nativa_photo_${ref.id}`)! }));
     const restore = app.find('OptionsModal').onRestoreProfileData;
+    const snapshotKey = `senial_nativa_pre_restore_${before.id}`;
+    const previousSnapshot = JSON.stringify({ ...before, xp: 12 });
+    app.data.set(snapshotKey, previousSnapshot);
+    const corrupt = [{ ...photos[0], dataUrl: 'data:image/jpeg;base64,YmFk' }];
+    const rejected = await restore({ ...before, xp: 777 }, corrupt);
+    assert.equal(rejected.saved, false);
+    assert.match(rejected.error, /fotografía del respaldo está corrupta/);
+    assert.equal(app.current().xp, before.xp);
+    assert.equal(app.data.get(snapshotKey), previousSnapshot);
     app.block(true, true);
     assert.equal((await restore({ ...before, xp: 777 }, photos)).saved, false);
     assert.equal(app.current().xp, before.xp);
     assert.equal([...app.data.keys()].filter(k => k.startsWith('senial_nativa_photo_')).length, 3);
     app.block(false);
     assert.equal((await restore({ ...before, xp: 777 }, photos)).saved, true);
+    assert.equal(JSON.parse(app.data.get(snapshotKey)!).xp, before.xp);
     assert.equal(app.current().xp, 777);
     assert.equal(app.current().id, before.id);
     assert.notEqual(app.current().fieldJournal[0].photoId, before.fieldJournal[0].photoId);

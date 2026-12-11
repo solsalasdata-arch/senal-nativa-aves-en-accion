@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import { ToucanMindARViewer } from '../src/components/ToucanMindARViewer';
 import { SightingSimulationModal } from '../src/components/SightingSimulationModal';
 import { createDefaultProfile } from '../src/utils/storage';
@@ -9,6 +10,7 @@ import { registerMindARDiscovery, completeMindARChallenge } from '../src/utils/m
 import type { PlayerProfile } from '../src/types/game';
 
 const profile = createDefaultProfile('Ana');
+const viewer = readFileSync(new URL('../public/ar/viewer.html', import.meta.url), 'utf8');
 const action = () => ({ saved: true, status: 'registered' as const });
 const render = (player: PlayerProfile) => renderToStaticMarkup(React.createElement(ToucanMindARViewer, {
   profile: player, onClose: () => {}, onRegister: action, onComplete: action,
@@ -17,12 +19,14 @@ const render = (player: PlayerProfile) => renderToStaticMarkup(React.createEleme
 
 test('empty scanner starts full-screen with named controls and a polite loading status', () => {
   const html = render(profile);
-  for (const text of ['fixed inset-0', 'Salir del escáner', 'Escáner de señales', 'Descubrí aves del parque', 'aria-label="Ayuda"', 'aria-live="polite"', 'Preparando cámara…', 'Visor MindAR de aves', 'targetIndex: 0', 'targetIndex: 1', 'targetIndex: 2', 'targetIndex: 3']) assert.ok(html.includes(text), `missing: ${text}`);
+  for (const text of ['fixed inset-0', 'Salir del escáner', 'Escáner de señales', 'Descubrí aves del parque', 'aria-label="Ayuda"', 'aria-live="polite"', 'Preparando cámara…', 'Visor MindAR de aves']) assert.ok(html.includes(text), `missing: ${text}`);
+  assert.match(html, /src="\/ar\/viewer\.html"/);
+  for (const text of ['targetIndex: 0', 'targetIndex: 1', 'targetIndex: 2', 'targetIndex: 3']) assert.ok(viewer.includes(text), `missing: ${text}`);
   assert.doesNotMatch(html, /Registrar descubrimiento|Responder desafío|Ver mi diario/);
 });
 
 test('camera requests an HD preference before MindAR starts and keeps its aspect-ratio sizing', () => {
-  const html = render(profile);
+  const html = viewer;
   assert.match(html, /devices\.getUserMedia/);
   assert.match(html, /ideal:1280/);
   assert.match(html, /ideal:720/);

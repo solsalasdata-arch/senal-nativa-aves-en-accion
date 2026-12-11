@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDefaultProfile, saveProfilesList, loadProfilesList, commitProfile } from '../src/utils/storage';
-import { countsTowardDetailBadge, deriveStationEntries, filterJournal, getEntryCategory, hasPhotoEvidence, isRealObservation } from '../src/utils/journal';
+import { createDefaultProfile, saveProfilesList, loadProfilesList, commitProfile, savePreRestoreProfile } from '../src/utils/storage';
+import { buildScientificReportText, countsTowardDetailBadge, deriveStationEntries, filterJournal, getEntryCategory, hasPhotoEvidence, isRealObservation } from '../src/utils/journal';
 import { awardJournalEntry, awardCompanionPhoto, awardQuizLevelUp } from '../src/utils/rewards';
-import { buildBackup, parseBackup } from '../src/utils/backup';
+import { buildBackup, parseBackup, readPreRestoreBackup } from '../src/utils/backup';
 import { completeMindARChallenge, registerMindARDiscovery } from '../src/utils/mindarProgress';
 import { completeStation } from '../src/utils/stationProgress';
 import { CHECKPOINTS_DATA } from '../src/data/birdsData';
@@ -25,6 +25,30 @@ function storage() {
 function entry(id: string, source: JournalEntry['source'] = 'field'): JournalEntry {
   return { id, source, speciesId: 'bird', birdName: 'Ave', scientificName: 'Bird species', trailName: '', notes: '', timestamp: 100 };
 }
+test('pre-restore snapshot can be loaded only for its own profile and rejects corrupt data', () => {
+  const fake = storage();
+  const profile = { ...createDefaultProfile(), xp: 90 };
+  assert.equal(readPreRestoreBackup(profile.id).ok, false);
+  savePreRestoreProfile(profile);
+  const result = readPreRestoreBackup(profile.id);
+  assert.ok(result.ok);
+  assert.equal(result.profile.xp, 90);
+  assert.equal(readPreRestoreBackup('other-profile').ok, false);
+  fake.data.set(`senial_nativa_pre_restore_${profile.id}`, 'broken');
+  assert.equal(readPreRestoreBackup(profile.id).ok, false);
+});
+test('scientific TXT distinguishes provenance and marks missing data without inventing field values', () => {
+  const profile = createDefaultProfile();
+  assert.match(buildScientificReportText(profile), /Total: 0/);
+  const text = buildScientificReportText({ ...profile, fieldJournal: [
+    ...profile.fieldJournal, entry('field'), entry('ai', 'ai-identification'),
+    entry('station', 'station-activity'), entry('mindar', 'mindar-signal')
+  ] });
+  assert.match(text, /Total: 4/);
+  for (const label of ['Observación de campo', 'sugerida por IA', 'Actividad de estación', 'señal MindAR']) assert.ok(text.includes(label));
+  for (const key of ['Comportamiento', 'Cantidad', 'Estrato', 'Clima']) assert.ok(text.includes(`${key}: Sin registrar`));
+  assert.doesNotMatch(text, /En reposo|1 individuo|Subdosel|Soleado|Compañero alado elegido/);
+});
 test('corrupt JSON recovery keeps a stable displayed profile that can commit progress', () => {
   const fake = storage();
   fake.data.set('senial_nativa_profiles_list_v2', '{broken');

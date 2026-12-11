@@ -24,3 +24,44 @@ export function deriveStationEntries(profile: PlayerProfile): (Omit<JournalEntry
       birdName: CHECKPOINTS_DATA.find(s => s.id === id)?.name || `Estación ${id}`, scientificName: '',
       trailName: '', notes: 'Actividad de estación completada', timestamp: undefined }));
 }
+
+export function buildScientificReportText(profile: PlayerProfile, exportedAt = new Date()): string {
+  const entries = [...profile.fieldJournal.filter(entry => !isWelcomeSeed(entry)), ...deriveStationEntries(profile)];
+  const missing = 'Sin registrar';
+  const labels: Record<EntryCategory, string> = {
+    field: 'Observación de campo declarada',
+    ai: 'Identificación sugerida por IA · no confirmada',
+    station: 'Actividad de estación · no es un avistamiento',
+    mindar: 'Descubrimiento mediante señal MindAR · no es un avistamiento'
+  };
+  return [
+    'SEÑAL NATIVA: AVES EN ACCIÓN',
+    'PARQUE BOTÁNICO MUNICIPAL "BARÓN CARLOS MARÍA SCHUEL"',
+    'Reserva Natural Urbana · Selva Montana de las Yungas (1334-1463 msnm)',
+    `Explorador/a: ${profile.name} (${profile.avatarName})`,
+    `Ave Compañera: ${profile.favoriteBird}`,
+    `Nivel: ${profile.level} | Experiencia: ${profile.xp} XP`,
+    `Puntos de Control Validados: ${profile.completedCheckpoints.length}/${CHECKPOINTS_DATA.length}`,
+    `Fecha de Exportación: ${exportedAt.toLocaleString()}`,
+    '',
+    `DIARIO DE CAMPO CIENTÍFICO (MÉTODO DE 4 TOQUES) - Total: ${entries.length}`,
+    ...entries.flatMap((entry, index) => {
+      const category = getEntryCategory(entry);
+      const date = new Date(entry.timestamp ?? NaN);
+      return [
+        '',
+        `#${index + 1} - ${entry.birdName || missing}${entry.scientificName ? ` (${entry.scientificName})` : ''}`,
+        `   Tipo: ${labels[category]}`,
+        `   Fecha/Hora: ${Number.isFinite(date.getTime()) ? date.toLocaleString() : missing}`,
+        `   Punto del Sendero: ${entry.trailName || missing}`,
+        ...(category === 'field' || category === 'ai' ? [
+          `   1. Comportamiento: ${entry.behavior || missing}`,
+          `   2. Cantidad: ${entry.count || missing}`,
+          `   3. Estrato: ${entry.stratum || missing}`,
+          `   4. Clima: ${entry.weather || missing}`
+        ] : []),
+        `   Notas: ${entry.notes || missing}`
+      ];
+    })
+  ].join('\n');
+}

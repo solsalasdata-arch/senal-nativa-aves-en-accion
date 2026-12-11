@@ -45,7 +45,7 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
   const [answersStatus, setAnswersStatus] = useState<boolean[]>([]);
   const [isQuizCompleted, setIsQuizCompleted] = useState(false);
 
-  useModalEscape(isOpen, onClose);
+  const dialogRef = useModalEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -102,7 +102,7 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={tx('5 CONSIGNAS DEL TUCÁN', '5 TOUCAN QUESTIONS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('5 CONSIGNAS DEL TUCÁN', '5 TOUCAN QUESTIONS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
         <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('5 CONSIGNAS DEL TUCÁN', '5 TOUCAN QUESTIONS')} subtitle={tx('Biodiversidad de la Reserva Barón Schuel', 'Biodiversity of Barón Schuel Reserve')} icon={<HelpCircle aria-hidden="true" className="h-5 w-5" />} onClose={() => {

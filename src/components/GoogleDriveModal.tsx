@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { ModalHeader, EmptyState } from './ui';
 import { useModalEscape } from './ui/useModalEscape';
 import { buildBackup, parseBackup } from '../utils/backup';
+import { buildScientificReportText } from '../utils/journal';
 import { SaveResult, SAVE_ERROR } from '../utils/profileActions';
 import {
   Cloud,
@@ -123,10 +124,8 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
     }
   }, [isOpen, needsAuth, fetchFiles, searchQuery]);
 
-  useModalEscape(isOpen, () => {
-    if (pendingConfirmation) setPendingConfirmation(null);
-    else onClose();
-  });
+  const dialogRef = useModalEscape(isOpen, onClose);
+  const confirmationRef = useModalEscape(isOpen && !!pendingConfirmation, () => setPendingConfirmation(null));
 
   if (!isOpen) return null;
 
@@ -167,43 +166,6 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
     );
   };
 
-  const buildScientificReportText = () => {
-    const entries = activeProfile.fieldJournal || [];
-    const lines = [
-      '===================================================================',
-      'SEÑAL NATIVA: AVES EN ACCIÓN',
-      'PARQUE BOTÁNICO MUNICIPAL "BARÓN CARLOS MARÍA SCHUEL"',
-      'Reserva Natural Urbana · Selva Montana de las Yungas (1334-1463 msnm)',
-      '===================================================================',
-      `Explorador/a: ${activeProfile.name} (${activeProfile.avatarName})`,
-      `Ave Compañera: ${activeProfile.favoriteBird}`,
-      `Nivel: ${activeProfile.level} | Experiencia: ${activeProfile.xp} XP`,
-      `Especies Iluminadas en Catálogo: ${(activeProfile.unlockedSilhouettes || []).length}/8`,
-      `Puntos de Control Validados: ${(activeProfile.completedCheckpoints || []).length}/8`,
-      `Fecha de Exportación: ${new Date().toLocaleString()}`,
-      '',
-      '-------------------------------------------------------------------',
-      `DIARIO DE CAMPO CIENTÍFICO (MÉTODO DE 4 TOQUES) - Total: ${entries.length}`,
-      '-------------------------------------------------------------------',
-      ...entries.map((e, idx) => {
-        const d = new Date(e.timestamp).toLocaleString();
-        return [
-          `#${idx + 1} - ${e.birdName} (${e.scientificName})`,
-          `   Fecha/Hora: ${d}`,
-          `   Punto del Sendero: ${e.trailName}`,
-          ...(e.source === 'mindar-signal' ? ['   Descubrimiento mediante señal MindAR · No es un avistamiento de ave real.'] : [
-          `   1. Comportamiento: ${e.behavior || 'En reposo'}`,
-          `   2. Cantidad: ${e.count || '1 individuo'}`,
-          `   3. Estrato: ${e.stratum || 'Subdosel'}`,
-          `   4. Clima: ${e.weather || 'Soleado'}`]),
-          `   Notas: ${e.notes}`,
-          ''
-        ].join('\n');
-      })
-    ];
-    return lines.join('\n');
-  };
-
   // Create a brand new file or ask confirmation if user wants to overwrite existing
   const handleExportToDrive = async (format: 'json' | 'txt') => {
     soundManager.playClick();
@@ -219,7 +181,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
         ? `Senal_Nativa_Perfil_${safeName}.json`
         : `Diario_Cientifico_Schuel_${safeName}.txt`;
     const mimeType = format === 'json' ? 'application/json' : 'text/plain';
-    const content = format === 'json' ? buildBackupJsonContent() : buildScientificReportText();
+    const content = format === 'json' ? buildBackupJsonContent() : buildScientificReportText(activeProfile);
 
     const existingFile = files.find((f) => f.name === fileName && f.mimeType === mimeType && isManagedDriveFile(f));
     if (existingFile) {
@@ -299,7 +261,14 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       const raw = await getDriveFileContent(file.id);
       const parsed = parseBackup(raw);
       if (!parsed.ok) throw new Error(parsed.error);
-      if (!window.confirm(`¿Restaurar ${parsed.profile.xp} XP y ${parsed.profile.fieldJournal.length} registros en el perfil activo? Se reemplazará el progreso actual. Las fotos no se incluyen en Drive.`)) return;
+      if (!window.confirm([
+        `¿Reemplazar el progreso de ${activeProfile.name} con el respaldo de ${parsed.profile.name}?`,
+        `Nivel: ${activeProfile.level} → ${parsed.profile.level}`,
+        `XP: ${activeProfile.xp} → ${parsed.profile.xp}`,
+        `Registros del diario: ${activeProfile.fieldJournal.length} → ${parsed.profile.fieldJournal.length}`,
+        `Estaciones: ${activeProfile.completedCheckpoints.length} → ${parsed.profile.completedCheckpoints.length}`,
+        'El respaldo de progreso de Drive no incluye fotografías.'
+      ].join('\n'))) return;
       const result = await onRestoreProfileData(parsed.profile);
       if (result && !result.saved) throw new Error(SAVE_ERROR);
 
@@ -318,7 +287,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="GOOGLE DRIVE · NUBE CIENTÍFICA" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="GOOGLE DRIVE · NUBE CIENTÍFICA" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
         <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title="GOOGLE DRIVE · NUBE CIENTÍFICA" subtitle="Sincronización de Diario de Campo y Archivos" icon={<Cloud aria-hidden="true" className="h-5 w-5" />} onClose={() => {
@@ -466,7 +435,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     className="min-h-11 min-w-11 p-2.5 rounded-xl game-btn-orange text-white font-black text-[11px] flex flex-col items-center justify-center gap-1 shadow disabled:opacity-50"
                   >
                     <Upload className="w-4 h-4" />
-                    <span>Respaldo Perfil (.JSON) · sin fotografías</span>
+                    <span>Respaldo de progreso (.JSON) · sin fotos</span>
                   </button>
                 </div>
               </div>
@@ -584,12 +553,12 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
         {/* MANDATORY EXPLICIT CONFIRMATION DIALOG FOR MUTATING / DESTRUCTIVE OPERATIONS */}
         {pendingConfirmation && (
           <div className="absolute inset-0 z-50 bg-black/90  flex items-center justify-center p-4 animate-fadeIn">
-            <div className="w-full max-w-xs rounded-2xl bg-surface-900 border border-amber-400 p-4 space-y-3 text-center shadow-2xl">
+            <div ref={confirmationRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="drive-confirmation-title" className="w-full max-w-xs rounded-2xl bg-surface-900 border border-amber-400 p-4 space-y-3 text-center shadow-2xl">
               <div className="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-400 mx-auto flex items-center justify-center text-amber-300">
                 <AlertTriangle className="w-6 h-6" />
               </div>
 
-              <h4 className="text-sm font-black text-white uppercase">
+              <h4 id="drive-confirmation-title" className="text-sm font-black text-white uppercase">
                 {pendingConfirmation.type === 'delete'
                   ? '¿Eliminar archivo de Google Drive?'
                   : '¿Actualizar archivo existente?'}

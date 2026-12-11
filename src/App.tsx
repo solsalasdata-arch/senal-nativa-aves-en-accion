@@ -5,14 +5,12 @@ import { Screen3HostPresentation } from './components/Screen3HostPresentation';
 import { Screen4MainHub, HubSheet } from './components/Screen4MainHub';
 import { Screen5TipsModal } from './components/Screen5TipsModal';
 import { PhotoCompanionModal } from './components/PhotoCompanionModal';
-import { SightingSimulationModal } from './components/SightingSimulationModal';
-import { TriviaAndBirdGuideModal } from './components/TriviaAndBirdGuideModal';
+import { GoogleDriveModal, SightingSimulationModal, TriviaAndBirdGuideModal } from './components/lazyViews';
 import { TrailMapModal } from './components/TrailMapModal';
 import { ShopModal } from './components/ShopModal';
 import { LevelUpCelebrationModal } from './components/LevelUpCelebrationModal';
 import { OptionsModal } from './components/OptionsModal';
 import { QuizConsignasModal } from './components/QuizConsignasModal';
-import { GoogleDriveModal } from './components/GoogleDriveModal';
 import { SquadsAndSeasonsModal } from './components/SquadsAndSeasonsModal';
 import { MiroFlowAndAvatarModal } from './components/MiroFlowAndAvatarModal';
 import { BIRDS_DATA, CATALOG_BIRDS_DATA, PACK_EXTRA_BIRDS_DATA } from './data/birdsData';
@@ -23,6 +21,7 @@ import {
   saveProfilesList,
   setActiveProfileId,
   commitProfile,
+  savePreRestoreProfile,
   loadSquadsList
 } from './utils/storage';
 import { soundManager } from './utils/audio';
@@ -73,7 +72,7 @@ export default function App() {
   const [showBirdsModal, setShowBirdsModal] = useState(false);
   const [birdsInitialTab, setBirdsInitialTab] = useState<'catalog' | 'audio' | 'journal' | 'trivia'>('catalog');
   const [showDetailCelebration, setShowDetailCelebration] = useState(false);
-  useModalEscape(showDetailCelebration, () => setShowDetailCelebration(false));
+  const detailDialogRef = useModalEscape(showDetailCelebration, () => setShowDetailCelebration(false));
   const [showMapModal, setShowMapModal] = useState(false);
   const [initialStationToken, setInitialStationToken] = useState<string | null>(null);
   useEffect(() => {
@@ -543,7 +542,7 @@ export default function App() {
     const profileId = mindarProfileRef.current.id;
     const commitRestore = (data: Partial<PlayerProfile>): SaveResult | Promise<SaveResult> => {
       const result = handleUpdateProfile(latest => {
-        localStorage.setItem(`senial_nativa_pre_restore_${latest.id}`, JSON.stringify(latest));
+        savePreRestoreProfile(latest);
         return { updates: { ...data, id: latest.id,
           mindarDiscoveries: (data.mindarDiscoveries || []).map(d => ({ ...d, profileId: latest.id })),
           photos: (data.photos || []).map(p => ({ ...p, profileId: latest.id })) } };
@@ -568,7 +567,6 @@ export default function App() {
       try {
         const target = loadProfilesList().find(p => p.id === profileId);
         if (!target) throw new Error(SAVE_ERROR);
-        localStorage.setItem(`senial_nativa_pre_restore_${profileId}`, JSON.stringify(target));
         const imported = await importBackupPhotos(restored as PlayerProfile, photos, target);
         newRefs = imported.newRefs;
         const result = await commitRestore(imported.profile);
@@ -741,6 +739,7 @@ export default function App() {
 
         {/* MODAL DE AVES, SILUETA MISTERIOSA, BIOACÚSTICA Y DIARIO DE CAMPO (PASO 3) */}
         <TriviaAndBirdGuideModal
+          key={activeProfile.id}
           isOpen={showBirdsModal}
           onClose={() => setShowBirdsModal(false)}
           playerProfile={activeProfile}
@@ -759,7 +758,7 @@ export default function App() {
 
         {/* MODAL DE CELEBRACIÓN: INSIGNIA OBSERVADOR DE DETALLES (10 ENTRADAS) */}
         {showDetailCelebration && (
-          <div role="dialog" aria-modal="true" aria-label="¡OBSERVADOR DE DETALLES!" className="ui-overlay z-50 flex items-center justify-center p-3 animate-fadeIn">
+          <div ref={detailDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="¡OBSERVADOR DE DETALLES!" className="ui-overlay z-50 flex items-center justify-center p-3 animate-fadeIn">
             <div className="ui-card pb-safe relative w-full max-w-sm overflow-y-auto max-h-[100dvh] text-center space-y-3 shadow-xl">
               <div className="pt-safe"><ModalHeader title="¡OBSERVADOR DE DETALLES!" subtitle="Parque Botánico Barón Schuel" onClose={() => {
                   soundManager.playClick();

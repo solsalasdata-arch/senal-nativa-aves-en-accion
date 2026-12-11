@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import handler, { identifyWithFallback, normalizeModelAnswer, parseImage } from '../api/identify-bird.ts';
+import { findCatalogBird } from '../src/data/birdsData';
 
-async function post(input: { body: unknown } | { chunks: Buffer[] }) {
+async function post(input: { body: unknown } | { chunks: Buffer[] }, request = {
+  method: 'POST', origin: 'https://app.example'
+}) {
   const req = Object.assign(Readable.from('chunks' in input ? input.chunks : []), {
-    method: 'POST',
-    headers: { origin: 'https://app.example', host: 'app.example' },
+    method: request.method,
+    headers: { origin: request.origin, host: 'app.example' },
     ...('body' in input ? { body: input.body } : {})
   });
   let body: unknown;
@@ -51,6 +54,52 @@ test('accepts only an exact catalog number for catalog classifications', () => {
   });
   assert.throws(() => normalizeModelAnswer({ kind: 'catalog', catalogNumber: 'bird 001' }));
   assert.throws(() => normalizeModelAnswer({ kind: 'catalog', catalogNumber: '1' }));
+});
+
+test('Ticotico and Chinchero have distinct codes, journal IDs and scientific names', () => {
+  const pairs = [
+    ['020', '020-ticotico-cejicanelo', 'Syndactyla rufosuperciliata'],
+    ['022', '022-chinchero-chico', 'Lepidocolaptes angustirostris']
+  ];
+  for (const [number, id, scientificName] of pairs) {
+    assert.deepEqual(normalizeModelAnswer({ kind: 'catalog', catalogNumber: number }), { kind: 'catalog', catalogNumber: number });
+    const bird = findCatalogBird(number);
+    assert.equal(bird?.id, id);
+    assert.equal(bird?.scientificName, scientificName);
+  }
+  assert.equal(findCatalogBird('000'), undefined);
+});
+
+test('handler rejects disallowed methods and origins before provider calls', async () => {
+  assert.deepEqual(await post({ body: {} }, { method: 'GET', origin: '' }), {
+    status: 405, body: { error: 'method_not_allowed' }
+  });
+  assert.deepEqual(await post({ body: {} }, { method: 'POST', origin: 'https://other.example' }), {
+    status: 403, body: { error: 'forbidden' }
+  });
+});
+
+test('handler returns normalized provider output and fails cleanly on unavailable or invalid output', async t => {
+  const env = ['GEMINI_API_KEY', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'] as const;
+  const previous = env.map(key => process.env[key]);
+  t.after(() => env.forEach((key, index) => {
+    const value = previous[index];
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }));
+  env.forEach(key => delete process.env[key]);
+  const image = 'data:image/jpeg;base64,/9j/';
+  assert.deepEqual(await post({ body: { image } }), { status: 503, body: { error: 'not_configured' } });
+  process.env.GEMINI_API_KEY = 'test-only';
+  let text = '{"kind":"catalog","catalogNumber":"022"}';
+  const provider = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ candidates: [{ content: { role: 'model', parts: [{ text }] } }] })
+  );
+  const chunks = [Buffer.from(JSON.stringify({ image }))];
+  assert.deepEqual(await post({ chunks }), { status: 200, body: { kind: 'catalog', catalogNumber: '022' } });
+  text = 'not JSON';
+  assert.deepEqual(await post({ body: { image } }), { status: 502, body: { error: 'identification_failed' } });
+  assert.equal(provider.mock.callCount(), 2);
 });
 
 test('rejects malformed or incomplete model answers instead of inventing no_bird', () => {

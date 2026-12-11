@@ -342,12 +342,12 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
     }
   };
 
-  useModalEscape(isOpen, onClose);
+  const dialogRef = useModalEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="FOTO CON TU AVE COMPAÑERA" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="FOTO CON TU AVE COMPAÑERA" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       {/* Hidden Canvas & Native Mobile Camera Input Fallback */}
       <canvas ref={canvasRef} className="hidden" />
       <input

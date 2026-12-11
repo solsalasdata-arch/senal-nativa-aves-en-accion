@@ -1,4 +1,4 @@
-import { BirdSpecies, TriviaQuestion, ParkTrail, Mission, CheckPoint, CatalogBird, CompanionBirdId } from '../types/game';
+import type { BirdSpecies, TriviaQuestion, ParkTrail, Mission, CheckPoint, CatalogBird, CompanionBirdId } from '../types/game';
 
 export const BIRDS_DATA: BirdSpecies[] = [
   {
@@ -1431,8 +1431,41 @@ export const CATALOG_BIRDS_DATA: CatalogBird[] = [
     imageFocus: '54% 50%',
     audioUrl: '/assets/aves/21-Tordo bayo.mp3',
     silhouetteIcon: '🎵'
+  },
+  {
+    id: '022-chinchero-chico',
+    catalogNumber: '022',
+    commonName: 'Chinchero Chico',
+    scientificName: 'Lepidocolaptes angustirostris',
+    size: '21 cm',
+    weight: '36 g',
+    family: 'FURNARIIDAE',
+    habitat: 'Fustes y troncos de las Yungas',
+    stratum: 'Subdosel',
+    conservationStatus: 'NA',
+    presence: 'R',
+    observationPossibility: 'A',
+    beakDescription: 'Pico pálido, esbelto y curvado hacia abajo, ideal para buscar insectos en la corteza.',
+    songDescription: 'Trino descendente y rápido "ti-ti-ti-tirrr" característico.',
+    plumageDescription: 'Cejas blancas nítidas, dorso canela y pecho estriado de blanco cremoso.',
+    cp: 2579,
+    hp: '125 / 125 HP',
+    hints: {
+      size: '21 cm',
+      habitat: 'Estrato: subdosel y fustes de árboles',
+      morphology: 'Pico pálido arqueado como lezna y cola con raquis rígidos como trípode.',
+      loreOrFact: 'Trepa ágilmente los troncos de tipas y laureles en espiral buscando larvas.'
+    },
+    soundType: 'chinchero-chico',
+    image: '/assets/aistudio/chinchero_chico_portrait.jpg',
+    audioUrl: '',
+    silhouetteIcon: '🪵'
   }
 ];
+
+export function findCatalogBird(number: string): CatalogBird | undefined {
+  return CATALOG_BIRDS_DATA.find(bird => bird.catalogNumber === number);
+}
 
 // Especies destacadas vinculadas al "Sobre Selva Montana" (100 XP en Tienda)
 export const PACK_EXTRA_BIRDS_DATA: CatalogBird[] = CATALOG_BIRDS_DATA.slice(15, 21);

@@ -18,12 +18,12 @@ export const LevelUpCelebrationModal: React.FC<LevelUpCelebrationModalProps> = (
 }) => {
   const { tx } = useLanguage();
 
-  useModalEscape(isOpen, onClose);
+  const dialogRef = useModalEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={tx('¡Insignia de Observador en Ascenso!', 'Rising Observer Badge!')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('¡Insignia de Observador en Ascenso!', 'Rising Observer Badge!')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl pb-safe min-h-0 overflow-y-auto p-4 text-center items-center">
         {/* Close */}
         <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('¡Insignia de Observador en Ascenso!', 'Rising Observer Badge!')} subtitle={tx('Tu progreso en el parque', 'Your progress in the park')} icon={<Award aria-hidden="true" className="h-5 w-5" />} onClose={() => {
