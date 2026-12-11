@@ -49,7 +49,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     birds: CatalogBird[];
   } | null>(null);
 
-  useModalEscape(isOpen, () => {
+  const dialogRef = useModalEscape(isOpen, () => {
     if (activeSection === 'packs' && packRevealResult) setPackRevealResult(null);
     else onClose();
   });
@@ -102,7 +102,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="TIENDA BOTÁNICA SCHUEL" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="TIENDA BOTÁNICA SCHUEL" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
         <div className="px-4 py-3 bg-surface-950 border-b border-teal-900/60 shrink-0">

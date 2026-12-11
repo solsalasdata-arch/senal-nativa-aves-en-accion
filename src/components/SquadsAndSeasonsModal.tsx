@@ -69,7 +69,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
   // Inspecting Special Event Exclusive Card
   const [inspectingEventCard, setInspectingEventCard] = useState<(typeof SPECIAL_EVENT_CARDS)[0] | null>(null);
 
-  useModalEscape(isOpen, () => {
+  const dialogRef = useModalEscape(isOpen, () => {
     if (inspectingEventCard) setInspectingEventCard(null);
     else if (activeTab === 'squads' && showCreateSquadForm) setShowCreateSquadForm(false);
     else onClose();
@@ -312,7 +312,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
   const unlockedEvents = activeProfile.unlockedSpecialEvents || [];
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={tx('CUADRILLAS Y TEMPORADAS', 'SQUADS & SEASONS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('CUADRILLAS Y TEMPORADAS', 'SQUADS & SEASONS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* TOP HEADER */}
         <div className="px-3.5 pt-3 pb-2.5 bg-surface-950 border-b border-teal-900/70 shrink-0">

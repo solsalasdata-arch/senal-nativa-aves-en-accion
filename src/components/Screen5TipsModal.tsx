@@ -23,7 +23,7 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
 }) => {
   const { tx } = useLanguage();
 
-  useModalEscape(isOpen, onClose);
+  const dialogRef = useModalEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -31,7 +31,7 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
   const questionsComplete = playerState.questionsAnswered >= 5;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={tx('CONSEJOS DE NIVEL', 'LEVEL UP TIPS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('CONSEJOS DE NIVEL', 'LEVEL UP TIPS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
         <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('CONSEJOS DE NIVEL', 'LEVEL UP TIPS')} subtitle={tx('Regla Oficial del Parque Botánico Schuel', 'Official Rule of Schuel Botanical Park')} icon={<HelpCircle aria-hidden="true" className="h-5 w-5" />} onClose={() => {

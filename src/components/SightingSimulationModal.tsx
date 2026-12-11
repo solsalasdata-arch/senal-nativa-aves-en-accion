@@ -18,13 +18,14 @@ import {
 } from 'lucide-react';
 import { soundManager } from '../utils/audio';
 import { requestMobileCameraStream, switchToOtherCamera, countVideoInputs, isMindARTargetAvailable } from '../utils/camera';
-import { CATALOG_BIRDS_DATA } from '../data/birdsData';
+import { findCatalogBird } from '../data/birdsData';
 import { CatalogBird, PlayerProfile } from '../types/game';
 import type { IdentifyBirdResult } from '../../api/identify-bird';
 import { ToucanMindARViewer } from './ToucanMindARViewer';
 import type { MindARActionResult } from '../utils/mindarProgress';
 import { Button, ModalHeader } from './ui';
 import { useModalEscape } from './ui/useModalEscape';
+import { useLanguage } from '../utils/i18n';
 import { SAVE_ERROR, SaveResult, SightingCapture, saveResultMessage } from '../utils/profileActions';
 
 interface SightingSimulationModalProps {
@@ -67,36 +68,6 @@ const SCAN_HINTS: Record<ScanState, string> = {
   no_camera: 'Activa la cámara para identificar aves'
 };
 
-// #020 is presented in XR as the park's featured Chinchero Chico
-const XR_CHINCHERO: CatalogBird = {
-  id: '020-ticotico-cejicanelo',
-  catalogNumber: '020',
-  commonName: 'Chinchero Chico / Ticotico',
-  scientificName: 'Lepidocolaptes angustirostris',
-  size: '21 cm',
-  weight: '36 g',
-  family: 'FURNARIIDAE',
-  habitat: 'Bosques abiertos y troncos de Selva Montana (Yungas)',
-  stratum: 'Subdosel',
-  conservationStatus: 'NA',
-  presence: 'R',
-  observationPossibility: 'A',
-  beakDescription: 'Pico delgado y decurvado',
-  songDescription: 'Trino descendente de llamada',
-  plumageDescription: 'Dorso pardo-rufo y ceja blanca',
-  cp: 2579,
-  hp: '125 / 125 HP',
-  hints: {
-    size: '21 cm',
-    habitat: 'Subdosel',
-    morphology: 'Pico curvo',
-    loreOrFact: 'Trepa cortezas'
-  },
-  soundType: '020-ticotico-cejicanelo',
-  image: '/assets/aistudio/chinchero_chico_portrait.jpg',
-  audioUrl: '/assets/aves/20-Ticotico cejicanelo.mp3',
-  silhouetteIcon: '🪵'
-};
 
 // The park's emblem bird is identified too, although it has no catalog card (number 000 in the API)
 const XR_TUCAN: CatalogBird = {
@@ -314,9 +285,9 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
       if (result.kind === 'catalog') {
         const catalogNumber = result.catalogNumber;
         const bird =
-          catalogNumber === '000' ? XR_TUCAN : CATALOG_BIRDS_DATA.find((b) => b.catalogNumber === catalogNumber);
+          catalogNumber === '000' ? XR_TUCAN : findCatalogBird(catalogNumber);
         if (bird) {
-          setDetectedBird(bird.catalogNumber === '020' ? XR_CHINCHERO : bird);
+          setDetectedBird(bird);
           setScanState('detected');
           soundManager.playSuccess();
           return;
@@ -487,7 +458,9 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
     reader.readAsDataURL(file);
   };
 
-  useModalEscape(isOpen && arMode === 'legacy', () => {
+  const { tx } = useLanguage();
+  const checkingRef = useModalEscape(isOpen && arMode === 'checking', onClose);
+  const dialogRef = useModalEscape(isOpen && arMode === 'legacy', () => {
     if (photoResult) setPhotoResult(null);
     else if (showTutorial) closeTutorial();
     else if (showBirdInfoSheet && !cleanViewMode && detectedBird) setShowBirdInfoSheet(false);
@@ -496,10 +469,10 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
 
   if (!isOpen) return null;
   if (arMode === 'checking') return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-forest-950 p-6 text-sm text-ink">
+    <div ref={checkingRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Escáner de aves', 'Bird scanner')} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-forest-950 p-6 text-sm text-ink">
       <LoaderCircle aria-hidden="true" className="h-8 w-8 animate-spin text-action-turquoise" />
-      <p role="status">Preparando escáner…</p>
-      <Button variant="ghost" onClick={onClose}>Salir</Button>
+      <p role="status">{tx('Preparando escáner…', 'Preparing scanner…')}</p>
+      <Button variant="ghost" onClick={onClose}>{tx('Salir', 'Exit')}</Button>
     </div>
   );
   if (arMode === 'ar') return <ToucanMindARViewer onClose={onClose} profile={playerProfile} onRegister={onMindARRegister} onComplete={onMindARComplete} onRetrySave={onMindARRetrySave} onJournal={onMindARJournal} />;
@@ -650,7 +623,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="XR AVISTAMIENTO" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Avistamiento XR', 'XR sighting')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       {/* Hidden Canvas & Native Mobile Camera Input Fallback */}
       <canvas ref={canvasRef} className="hidden" />
       <input

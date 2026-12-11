@@ -50,7 +50,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isStandalone, setIsStandalone] = useState(false);
   const [showHelperModal, setShowHelperModal] = useState(false);
-  useModalEscape(showHelperModal, () => setShowHelperModal(false));
+  const dialogRef = useModalEscape(showHelperModal, () => setShowHelperModal(false));
 
   useEffect(() => {
     const checkStandalone =
@@ -128,6 +128,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-fadeIn"
         >
           <div
+            ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Instalar Señal Nativa"
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-xs rounded-3xl overflow-hidden bg-slate-900 border-2 border-teal-400 p-4 text-slate-100 shadow-2xl space-y-3"
           >

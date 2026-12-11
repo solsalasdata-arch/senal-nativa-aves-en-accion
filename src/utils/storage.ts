@@ -7,6 +7,14 @@ const STORAGE_KEY_PROFILES = 'senial_nativa_profiles_list_v2';
 const STORAGE_KEY_ACTIVE_ID = 'senial_nativa_active_profile_id_v2';
 const STORAGE_KEY_SQUADS = 'senial_nativa_squads_list_v1';
 
+export function savePreRestoreProfile(profile: PlayerProfile): void {
+  localStorage.setItem(`senial_nativa_pre_restore_${profile.id}`, JSON.stringify(profile));
+}
+
+export function readPreRestoreProfile(profileId: string): string | null {
+  return localStorage.getItem(`senial_nativa_pre_restore_${profileId}`);
+}
+
 function preserveCorruptProfiles(raw: string): void {
   for (let index = 0; index < localStorage.length; index++) {
     const key = localStorage.key(index);

@@ -7,6 +7,7 @@ import { EXPLORER_AVATARS, COMPANION_BIRDS_OPTIONS } from '../data/birdsData';
 import { useLanguage, LanguageSelector } from '../utils/i18n';
 import { AvatarIcon } from './AvatarIcon';
 import { Button, IconButton, Card, SheetHeader, StatusPill } from './ui';
+import { useModalEscape } from './ui/useModalEscape';
 
 interface Screen2PlayerSelectorProps {
   profiles: PlayerProfile[];
@@ -24,6 +25,7 @@ interface Screen2PlayerSelectorProps {
 export const Screen2PlayerSelector: React.FC<Screen2PlayerSelectorProps> = ({ profiles, activeProfile, onSelectProfile, onCreateProfile, onDeleteProfile, onAdvanceToScreen3, onAdvanceToScreen4, onTakePhoto, onBackToSplash, onOpenMiroAvatar }) => {
   const { tx } = useLanguage();
   const [showForm, setShowForm] = useState(false);
+  const formRef = useModalEscape<HTMLElement>(showForm, () => setShowForm(false));
   const [newPlayerName, setNewPlayerName] = useState('');
   const [selectedAvatarId, setSelectedAvatarId] = useState(EXPLORER_AVATARS[0].id);
   const [selectedBird, setSelectedBird] = useState<CompanionBirdId>(EXPLORER_AVATARS[0].favoriteBird);
@@ -60,8 +62,8 @@ export const Screen2PlayerSelector: React.FC<Screen2PlayerSelectorProps> = ({ pr
       <Button fullWidth icon={<UserPlus className="h-5 w-5" />} onClick={() => { soundManager.playClick(); setShowForm(true); }}>{tx('Crear nuevo explorador', 'Create new explorer')}</Button>
       <Card className="flex items-center gap-3"><img src="/assets/aistudio/toucan_waving_cutout.png" alt="" className="h-20 w-16 shrink-0 object-contain" /><Button variant="ghost" fullWidth icon={<Camera className="h-5 w-5 shrink-0" />} onClick={() => { soundManager.playClick(); onTakePhoto(); }}>{tx('Tomar una foto con tu ave favorita', 'Take a photo with your favorite bird')}</Button></Card>
     </main>
-    {showForm && <div className="ui-overlay z-50 flex items-end justify-center animate-fadeIn" onKeyDown={e => { if (e.key === 'Escape') setShowForm(false); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="new-explorer-title" className="ui-sheet flex max-h-[100dvh] w-full max-w-md flex-col overflow-hidden pb-0">
+    {showForm && <div className="ui-overlay z-50 flex items-end justify-center animate-fadeIn">
+      <section ref={formRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="new-explorer-title" className="ui-sheet flex max-h-[100dvh] w-full max-w-md flex-col overflow-hidden pb-0">
         <SheetHeader title={tx('Nuevo explorador', 'New explorer')} titleId="new-explorer-title" subtitle={tx('Tu próxima aventura empieza acá', 'Your next adventure starts here')} onClose={() => setShowForm(false)} />
         <form onSubmit={handleCreateSubmit} className="flex min-h-0 flex-col">
           <div className="min-h-0 space-y-5 overflow-y-auto p-4">

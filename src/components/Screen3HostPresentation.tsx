@@ -5,6 +5,7 @@ import { PlayerProfile } from '../types/game';
 import { useLanguage, LanguageSelector } from '../utils/i18n';
 import { AvatarIcon } from './AvatarIcon';
 import { Button, IconButton, ModalHeader } from './ui';
+import { useModalEscape } from './ui/useModalEscape';
 
 interface Screen3HostPresentationProps {
   activeProfile: PlayerProfile;
@@ -18,6 +19,8 @@ export const Screen3HostPresentation: React.FC<Screen3HostPresentationProps> = (
   const { tx, lang } = useLanguage();
   const [showSilhouettesModal, setShowSilhouettesModal] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
+  const infoRef = useModalEscape<HTMLElement>(showInfoModal, () => setShowInfoModal(false));
+  const silhouettesRef = useModalEscape<HTMLElement>(showSilhouettesModal, () => setShowSilhouettesModal(false));
   const [welcomeScene, setWelcomeScene] = useState<'entrance' | 'branch'>('entrance');
   const bgImage = welcomeScene === 'entrance' ? '/assets/aistudio/En_el_dialogo_que_diga_c420835e.jpg' : '/assets/aistudio/Toucan_perched_on_branch_8ab41bfc_230157f9.jpg';
 
@@ -51,7 +54,7 @@ export const Screen3HostPresentation: React.FC<Screen3HostPresentationProps> = (
       <Button fullWidth variant="ghost" className="mt-2" onClick={openInfo}>{tx('Conocer al tucán', 'Meet the toucan')}</Button>
     </section>
     {showInfoModal && <div className="ui-overlay z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <section role="dialog" aria-modal="true" aria-labelledby="toucan-info-title" className="ui-card max-h-[90dvh] w-full max-w-sm overflow-y-auto p-0">
+      <section ref={infoRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="toucan-info-title" className="ui-card max-h-[90dvh] w-full max-w-sm overflow-y-auto p-0">
         <ModalHeader title={tx('Ficha científica', 'Scientific fact sheet')} subtitle="Ramphastidae · Ramphastos toco" titleId="toucan-info-title" onClose={() => setShowInfoModal(false)} />
         <div className="space-y-4 p-4 text-sm leading-relaxed">
           <p><strong>{tx('Características:', 'Characteristics:')}</strong> {tx('Longitud promedio de 55 a 63 cm. Destaca su descomunal pico amarillo-anaranjado de 20 cm con mancha negra en la punta, piel periocular turquesa y babero blanco.', 'Average length of 55 to 63 cm. Notable for its massive 20 cm yellow-orange bill with a black tip, turquoise periocular skin, and white bib.')}</p>
@@ -64,7 +67,7 @@ export const Screen3HostPresentation: React.FC<Screen3HostPresentationProps> = (
         </div>
       </section>
     </div>}
-    {showSilhouettesModal && <div className="ui-overlay z-50 flex items-center justify-center p-4 animate-fadeIn"><section role="dialog" aria-modal="true" aria-labelledby="silhouettes-title" className="ui-card max-h-[90dvh] w-full max-w-sm overflow-y-auto p-0">
+    {showSilhouettesModal && <div className="ui-overlay z-50 flex items-center justify-center p-4 animate-fadeIn"><section ref={silhouettesRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="silhouettes-title" className="ui-card max-h-[90dvh] w-full max-w-sm overflow-y-auto p-0">
       <ModalHeader title={tx('Siluetas aladas de las Yungas', 'Winged silhouettes of the Yungas')} titleId="silhouettes-title" onClose={() => setShowSilhouettesModal(false)} />
       <div className="space-y-4 p-4 text-sm">
         <div><h3 className="font-semibold text-emerald-200">{tx('Jote Real / Rapaces', 'King Vulture / Raptors')}</h3><p>{tx('Alas rectas anchas para planear sobre las corrientes térmicas.', 'Broad straight wings to soar on rising thermal currents.')}</p></div>

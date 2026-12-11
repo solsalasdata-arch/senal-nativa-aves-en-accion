@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { soundManager } from '../utils/audio';
 import { getMindARDiscoveredSpecies } from '../utils/mindarProgress';
-import { CATALOG_BIRDS_DATA, PACK_EXTRA_BIRDS_DATA, TRIVIA_QUESTIONS, CHECKPOINTS_DATA } from '../data/birdsData';
+import { CATALOG_BIRDS_DATA, PACK_EXTRA_BIRDS_DATA, TRIVIA_QUESTIONS, CHECKPOINTS_DATA, findCatalogBird } from '../data/birdsData';
 import { CatalogBird, JournalEntry, PlayerProfile } from '../types/game';
 import { useLanguage, localizeTriviaQuestions, localizeCatalogBird } from '../utils/i18n';
 
@@ -316,7 +316,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
     return () => window.clearInterval(interval);
   }, [audioIsPlaying]);
 
-  useModalEscape(isOpen, () => {
+  const dialogRef = useModalEscape(isOpen, () => {
     if (journalModalBird) setJournalModalBird(null);
     else if (inspectingBird) setInspectingBird(null);
     else if (silhouetteGameBird) setSilhouetteGameBird(null);
@@ -327,7 +327,14 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
 
   // Real HTML5 <audio> Dispatcher: plays the exact .mp3 file from /assets/aves/ using encodeURI()
   const playSoundForBird = (bird: CatalogBird) => {
-    const mp3Path = bird.audioUrl || soundManager.resolveBirdMp3Url(bird.id || bird.commonName) || '/assets/aves/7-Benteveo.mp3';
+    const mp3Path = bird.audioUrl || soundManager.resolveBirdMp3Url(bird.id || bird.commonName);
+    if (!mp3Path) {
+      audioRef.current?.pause();
+      soundManager.stopCurrentAudio();
+      setAudioIsPlaying(true);
+      soundManager.playBirdSound(bird.soundType, () => setAudioIsPlaying(false));
+      return;
+    }
     const encodedPath = mp3Path.includes('%') ? mp3Path : encodeURI(mp3Path);
     setActiveAudioUrl(encodedPath);
     setAudioIsPlaying(true);
@@ -352,36 +359,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
     soundManager.playBirdSound(mp3Path, () => setAudioIsPlaying(false));
   };
 
-  // Featured bird: CHINCHERO CHICO
-  const featuredChinchero: CatalogBird = {
-    id: '000-chinchero-chico',
-    catalogNumber: '000',
-    commonName: 'Chinchero Chico',
-    scientificName: 'Lepidocolaptes angustirostris',
-    size: '21 cm',
-    weight: '36 g',
-    family: 'FURNARIIDAE',
-    habitat: 'Fustes y troncos de las Yungas',
-    stratum: 'Subdosel',
-    conservationStatus: 'NA',
-    presence: 'R',
-    observationPossibility: 'A',
-    beakDescription: 'Pico pálido, esbelto y curvado hacia abajo, ideal para buscar insectos en la corteza.',
-    songDescription: 'Trino descendente y rápido "ti-ti-ti-tirrr" característico.',
-    plumageDescription: 'Cejas blancas nítidas, dorso canela y pecho estriado de blanco cremoso.',
-    cp: 2579,
-    hp: '125 / 125 HP',
-    hints: {
-      size: '21 cm',
-      habitat: 'Estrato: subdosel y fustes de árboles',
-      morphology: 'Pico pálido arqueado como lezna y cola con raquis rígidos como trípode.',
-      loreOrFact: 'Trepa ágilmente los troncos de tipas y laureles en espiral buscando larvas.'
-    },
-    soundType: '020-ticotico-cejicanelo',
-    image: '/assets/aistudio/chinchero_chico_portrait.jpg',
-    audioUrl: '/assets/aves/20-Ticotico cejicanelo.mp3',
-    silhouetteIcon: '🪵'
-  };
+  const featuredChinchero = findCatalogBird('022')!;
 
   const isBirdUnlocked = (birdId: string) => {
     return (playerProfile.unlockedSilhouettes || []).includes(birdId);
@@ -551,7 +529,6 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
     setTriviaFinished(false);
   };
 
-  // All 21 species (001-021) in the official catalog
   const addedPackIds = playerProfile.addedPackBirdIds || [];
   const extraPackBirds = PACK_EXTRA_BIRDS_DATA.filter((b) => addedPackIds.includes(b.id));
   const allCatalogBirds = Array.from(
@@ -592,7 +569,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={tx('COLECCIÓN DE AVES · YUNGAS', 'BIRD COLLECTION · YUNGAS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('COLECCIÓN DE AVES · YUNGAS', 'BIRD COLLECTION · YUNGAS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       {/* Hidden Real HTML5 Audio Element connected to /assets/aves/*.mp3 */}
       <audio
         ref={audioRef}
@@ -808,7 +785,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
             <div className="space-y-2">
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-black text-ink uppercase tracking-wider">
-                  {tx('Guía Oficial de Especies (001 - 021)', 'Official Species Guide (001 - 021)')}
+                  {tx('Guía Oficial de Especies (001 - 022)', 'Official Species Guide (001 - 022)')}
                 </span>
                 <span className="text-[11px] font-extrabold text-teal-200">
                   {myScannedBirdIds.size}/{allCatalogBirds.length} {tx('Mis aves escaneadas', 'My scanned birds')}
@@ -1015,7 +992,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
 
               {/* Bird Selector Buttons (All 21 Species with Real .MP3 Calls) */}
               <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                {CATALOG_BIRDS_DATA.map((bird) => {
+                {CATALOG_BIRDS_DATA.filter(bird => bird.audioUrl).map((bird) => {
                   const isSelected = audioTargetBird.id === bird.id;
                   const isUnlocked = isAcousticUnlocked(bird.id);
                   return (
@@ -1648,7 +1625,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     <span className="font-black text-amber-300 text-[11px] flex items-center gap-1">
                       <Music className="w-3 h-3" />
                       <span>
-                        {tx('CANTO REAL (.MP3) Y ONDA SONORA', 'REAL CALL (.MP3) & SOUND WAVE')}{' '}
+                        {localizedInspBird.audioUrl ? tx('CANTO REAL (.MP3) Y ONDA SONORA', 'REAL CALL (.MP3) & SOUND WAVE') : tx('CANTO SINTETIZADO', 'SYNTHESIZED CALL')}{' '}
                         {isAcousticUnlocked(localizedInspBird.id) ? tx('(DESBLOQUEADA ✓)', '(UNLOCKED ✓)') : ''}:
                       </span>
                     </span>
@@ -1657,7 +1634,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                       className="min-h-11 min-w-11 px-2.5 py-0.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-[11px] font-black flex items-center gap-1 shadow"
                     >
                       <Play className="w-2.5 h-2.5" />
-                      <span>{audioIsPlaying ? tx('Sonando...', 'Playing...') : tx('Escuchar MP3', 'Listen MP3')}</span>
+                      <span>{audioIsPlaying ? tx('Sonando...', 'Playing...') : tx('Escuchar canto', 'Play call')}</span>
                     </button>
                   </div>
 
@@ -1675,14 +1652,14 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                       );
                     })}
                   </div>
-                  <audio
+                  {localizedInspBird.audioUrl && <audio
                     controls
                     src={encodeURI(localizedInspBird.audioUrl)}
                     onPlay={() => setAudioIsPlaying(true)}
                     onPause={() => setAudioIsPlaying(false)}
                     onEnded={() => setAudioIsPlaying(false)}
                     className="w-full h-8 rounded-lg"
-                  />
+                  />}
                   <p className="text-slate-300 text-[11px] italic mt-1">{localizedInspBird.songDescription}</p>
                 </div>
 

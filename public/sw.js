@@ -1,11 +1,12 @@
 importScripts('/pwa-shell.js');
 const CACHE_PREFIX = 'senal-nativa-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v10-${self.PWA_SHELL.revision}`;
+const CACHE_NAME = `${CACHE_PREFIX}v11-${self.PWA_SHELL.revision}`;
+const AR_VIEWER = '/ar/viewer.html';
 const AR_SCRIPTS = new Set([
   'https://aframe.io/releases/1.4.2/aframe.min.js',
   'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js'
 ]);
-const SHELL = ['/index.html', '/manifest.json', ...self.PWA_SHELL.assets];
+const SHELL = ['/index.html', '/manifest.json', AR_VIEWER, ...self.PWA_SHELL.assets];
 
 // Core static assets and 21 species photos + 21 real .mp3 calls to pre-cache for offline trail usage
 const PRECACHE_ASSETS = [
@@ -114,6 +115,13 @@ self.addEventListener('fetch', (event) => {
   if (!isARScript && url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    if (url.pathname === AR_VIEWER) {
+      event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        return await cache.match(AR_VIEWER) || fetch(request);
+      })());
+      return;
+    }
     if (!['/', '/app', '/index.html'].includes(url.pathname)) return;
     event.respondWith((async () => {
       try {

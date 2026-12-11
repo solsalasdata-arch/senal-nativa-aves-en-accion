@@ -56,12 +56,12 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 }) => {
   const { lang, setLang, tx } = useLanguage();
 
-  useModalEscape(isOpen, onClose);
+  const dialogRef = useModalEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={tx('OPCIONES DEL JUEGO', 'GAME OPTIONS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('OPCIONES DEL JUEGO', 'GAME OPTIONS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
         <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('OPCIONES DEL JUEGO', 'GAME OPTIONS')} subtitle={tx('Configuración, Idioma, Jugador y Reserva', 'Settings, Language, Player & Reserve')} icon={<Settings aria-hidden="true" className="h-5 w-5" />} onClose={() => {

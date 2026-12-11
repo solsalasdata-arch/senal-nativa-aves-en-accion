@@ -33,6 +33,7 @@ const bundle = await build({
       builder.onLoad({ filter: /.*/, namespace: 'test-components' }, args => ({ contents: args.path === 'useModalEscape'
         ? 'export const useModalEscape = () => {};'
         : args.path === 'PWAInstallButton' ? 'export const OfflineIndicator = "OfflineIndicator";'
+        : args.path === 'lazyViews' ? 'export const GoogleDriveModal = "GoogleDriveModal", SightingSimulationModal = "SightingSimulationModal", TriviaAndBirdGuideModal = "TriviaAndBirdGuideModal";'
         : `export const ${args.path === 'ui' ? 'ModalHeader' : args.path} = ${JSON.stringify(args.path)};`, loader: 'js' }));
     }
   }]

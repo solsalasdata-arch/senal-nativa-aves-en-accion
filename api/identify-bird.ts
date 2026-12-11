@@ -2,33 +2,13 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createHmac } from 'node:crypto';
 import { GoogleGenAI, Type } from '@google/genai';
+import { CATALOG_BIRDS_DATA } from '../src/data/birdsData.ts';
 
-// Server-side bird identification for the XR viewer. The Gemini key never reaches the browser.
-// Species the app has loaded: `number` must match `catalogNumber` in src/data/birdsData.ts.
 const CATALOG_SPECIES = [
-  // The park's emblem bird has no catalog card, but the viewer recognises it too
   { number: '000', common: 'Tucán grande (Tucán toco)', scientific: 'Ramphastos toco' },
-  { number: '001', common: 'Chingolo', scientific: 'Zonotrichia capensis' },
-  { number: '002', common: 'Tangara sayaca (Celestino)', scientific: 'Thraupis sayaca' },
-  { number: '003', common: 'Chercán (Ratona)', scientific: 'Troglodytes aedon' },
-  { number: '004', common: 'Zorzal colorado', scientific: 'Turdus rufiventris' },
-  { number: '005', common: 'Paloma picazuró', scientific: 'Patagioenas picazuro' },
-  { number: '006', common: 'Saltator de pico dorado (Rey del bosque)', scientific: 'Saltator aurantiirostris' },
-  { number: '007', common: 'Benteveo', scientific: 'Pitangus sulphuratus' },
-  { number: '008', common: 'Tero', scientific: 'Vanellus chilensis' },
-  { number: '009', common: 'Jilguero azafranado', scientific: 'Sicalis flaveola' },
-  { number: '010', common: 'Tordo renegrido', scientific: 'Molothrus bonariensis' },
-  { number: '011', common: 'Urraca morada (Urraca criolla)', scientific: 'Cyanocorax chrysops' },
-  { number: '012', common: 'Suirirí real', scientific: 'Tyrannus melancholicus' },
-  { number: '013', common: 'Carancho', scientific: 'Caracara plancus' },
-  { number: '014', common: 'Hornero', scientific: 'Furnarius rufus' },
-  { number: '015', common: 'Candelita de gorro pardo (Arañero corona rojiza)', scientific: 'Myioborus brunniceps' },
-  { number: '016', common: 'Parula tropical (Pitiayumí)', scientific: 'Setophaga pitiayumi' },
-  { number: '017', common: 'Pava de las yungas (Pava de monte yungueña)', scientific: 'Penelope bridgesi' },
-  { number: '018', common: 'Aratinga mitrada (Calancate cara roja)', scientific: 'Psittacara mitratus' },
-  { number: '019', common: 'Tangara azul y amarilla (Naranjero)', scientific: 'Pipraeidea bonariensis' },
-  { number: '020', common: 'Chinchero chico / Ticotico cejicanelo', scientific: 'Lepidocolaptes angustirostris o Syndactyla rufosuperciliata' },
-  { number: '021', common: 'Tordo bayo (Músico)', scientific: 'Agelaioides badius' },
+  ...CATALOG_BIRDS_DATA.map(bird => ({
+    number: bird.catalogNumber, common: bird.commonName, scientific: bird.scientificName
+  }))
 ];
 
 const MAX_IMAGE_BASE64_LENGTH = 1_500_000;

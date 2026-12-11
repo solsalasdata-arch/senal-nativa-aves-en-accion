@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { Button, Card } from './ui';
 import type { PlayerProfile } from '../types/game';
-import { parseBackup, type BackupPhoto, type ParsedBackup } from '../utils/backup';
+import { BACKUP_SIZE_ERROR, MAX_BACKUP_BYTES, readLocalBackup, readPreRestoreBackup, type BackupPhoto, type ParsedBackup } from '../utils/backup';
 import { assembleBackup, backupSummary } from '../utils/backupTransfer';
 import { SAVE_ERROR, type SaveResult } from '../utils/profileActions';
 
@@ -25,7 +25,12 @@ export function BackupRecovery({ profile, onRestore }: {
     try {
       const result = await assembleBackup(profile, includePhotos);
       setWarnings(result.warnings);
-      const url = URL.createObjectURL(new Blob([JSON.stringify(result.backup, null, 2)], { type: 'application/json' }));
+      const file = new Blob([JSON.stringify(result.backup, null, 2)], { type: 'application/json' });
+      if (file.size > MAX_BACKUP_BYTES) {
+        setError(result.backup.photos.included ? `${BACKUP_SIZE_ERROR} Probá sin incluir fotografías.` : BACKUP_SIZE_ERROR);
+        return;
+      }
+      const url = URL.createObjectURL(file);
       const anchor = document.createElement('a');
       anchor.href = url; anchor.download = 'senal-nativa-respaldo.json'; anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -61,16 +66,24 @@ export function BackupRecovery({ profile, onRestore }: {
         setPending(null); setError(''); setMessage(''); setWarnings([]);
         if (!file) return;
         try {
-          const result = parseBackup(await file.text());
+          const result = await readLocalBackup(file);
           if (request !== fileRequest.current) return;
           if (!result.ok) { setError(result.error); return; }
           setPending(result); setWarnings(result.warnings);
         } catch { if (request === fileRequest.current) setError('No se pudo leer el archivo de respaldo.'); }
       }} />
     </label>
+    <Button variant="ghost" disabled={busy} onClick={() => {
+      ++fileRequest.current;
+      setPending(null); setError(''); setMessage(''); setWarnings([]);
+      const result = readPreRestoreBackup(profile.id);
+      if (!result.ok) { setError(result.error); return; }
+      setPending(result);
+      setWarnings(['La copia previa utiliza las fotos que todavía estén guardadas en este dispositivo.']);
+    }}>Revisar copia previa a la última restauración</Button>
     {summary && <section aria-label="Confirmar restauración" className="space-y-3 border-t border-amber-400/40 pt-3">
       <h4 className="font-semibold">Resumen del respaldo</h4>
-      <p>{summary.name} · {summary.xp} XP · Nivel {summary.level}</p>
+      <p>{summary.name} · XP: {profile.xp} → {summary.xp} · Nivel: {profile.level} → {summary.level}</p>
       <p>Registros: Observaciones {summary.categories.field} · IA {summary.categories.ai} · MindAR {summary.categories.mindar} · Estaciones {summary.categories.station}</p>
       <p>Estaciones completadas: {summary.stations} · Descubrimientos MindAR: {summary.mindar}</p>
       <p>{summary.includedPhotos || summary.inlinePhotos ? `Fotografías incluidas: ${summary.includedPhotos + summary.inlinePhotos}` : 'Sin fotografías incluidas'} · Identificadores: {summary.photoRefs}</p>

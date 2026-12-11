@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useModalEscape } from './ui/useModalEscape';
 import { BIRDS_DATA, CATALOG_BIRDS_DATA } from '../data/birdsData';
 import { MINDAR_CHALLENGES } from '../data/mindarChallenges';
 import type { PlayerProfile } from '../types/game';
@@ -55,6 +56,8 @@ export const ToucanMindARViewer: React.FC<Props> = ({ onClose, profile, onRegist
   const [showHelp, setShowHelp] = useState(false);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [revealTarget, setRevealTarget] = useState<number | null>(null);
+  const dialogRef = useModalEscape(true, onClose);
+  const revealRef = useModalEscape<HTMLElement>(revealTarget !== null, () => setRevealTarget(null));
   const [challengeStatus, setChallengeStatus] = useState<string>('');
   const [audioStatus, setAudioStatus] = useState<string>('');
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -84,86 +87,13 @@ export const ToucanMindARViewer: React.FC<Props> = ({ onClose, profile, onRegist
     readyRef.current = false; errorReceivedRef.current = false; setTracking('starting'); setMessage('Preparando reconocimiento de imagen…'); setAttempt(value => value + 1);
   };
 
-  const scene = useMemo(() => `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020617}
-body{position:relative}
-video{position:absolute!important;z-index:0!important;display:block!important;visibility:visible!important}
-a-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1!important;background:transparent!important}
-a-scene canvas,.a-canvas{background:transparent!important} .a-enter-vr,.a-enter-ar{display:none!important}</style>
-<script crossorigin="anonymous" src="https://aframe.io/releases/1.4.2/aframe.min.js"><\/script>
-<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"><\/script>
-<script>
-(function(){
- const devices=navigator.mediaDevices;
- if(!devices || typeof devices.getUserMedia!=='function') return;
- const request=devices.getUserMedia.bind(devices);
- try{
-  Object.defineProperty(devices,'getUserMedia',{configurable:true,value:(constraints)=>{
-   const requestedVideo=constraints && constraints.video;
-   if(!requestedVideo || typeof requestedVideo!=='object') return request(constraints);
-   return request({...constraints,video:{...requestedVideo,width:requestedVideo.width ?? {ideal:1280},height:requestedVideo.height ?? {ideal:720}}});
-  }});
- }catch(_){/* Keep the browser's default camera settings if the method cannot be wrapped. */}
-})();
-<\/script>
-</head><body>
-<a-scene mindar-image="imageTargetSrc: /ar/targets.mind; autoStart: true; uiLoading: no; uiScanning: no; uiError: no;"
- color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true; alpha: true" background="color: #000000; transparent: true"
- vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded>
-
-<a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-${TARGET_SPECIES.map((_, index) => `<a-entity mindar-image-target="targetIndex: ${index}" id="target-${index}"></a-entity>`).join('')}
-</a-scene>
-<script>
-(function(){
- const notify=(type,detail)=>parent.postMessage({source:'senal-nativa-mindar',type,detail},'*');
- ${TARGET_SPECIES.map((_, index) => `document.querySelector('#target-${index}').addEventListener('targetFound',()=>notify('found',{targetIndex:${index}}));document.querySelector('#target-${index}').addEventListener('targetLost',()=>notify('lost',{targetIndex:${index}}));`).join('\n ')}
- const scene=document.querySelector('a-scene');
- async function improveCameraFocus(){
-  // Reuse MindAR's own video stream; never open a second camera.
-  const video=document.querySelector('video');
-  const track=video && video.srcObject && video.srcObject.getVideoTracks()[0];
-  if(!track || !track.applyConstraints) return;
-  const capabilities=track.getCapabilities ? track.getCapabilities() : {};
-  if(!Array.isArray(capabilities.focusMode) || !capabilities.focusMode.includes('continuous')) return;
-  try{
-    await track.applyConstraints({advanced:[{focusMode:'continuous'}]});
-  }catch(e){
-    // Focus mode is optional; keep the camera stream running with its default focus.
-  }
- }
- scene.addEventListener('arReady',()=>{
-  const renderer=scene.renderer;
-  if(renderer){renderer.setClearColor(0x000000,0);renderer.setClearAlpha(0);}
-  improveCameraFocus().catch(()=>{});
-  const video=document.querySelector('video');
-  notify('ready',{width:video?.videoWidth || 0,height:video?.videoHeight || 0});
- });
- const cameraError=async(error)=>{
-  let name=error && (error.name || (error.error && error.error.name));
-  if(!name){
-   try{
-    const permission=await navigator.permissions?.query({name:'camera'});
-    if(permission && permission.state==='denied') name='NotAllowedError';
-   }catch(_){}
-  }
-  notify('error',name==='NotAllowedError' ? 'Permiso de cámara denegado. Habilitalo en tu navegador.' : name==='NotFoundError' ? 'No se encontró una cámara en este dispositivo.' : 'No se pudo iniciar MindAR o la cámara. Revisá los permisos y la conexión.');
- };
- scene.addEventListener('arError',(event)=>cameraError(event.detail));
- window.addEventListener('unhandledrejection',(event)=>cameraError(event.reason));
- window.addEventListener('error',(event)=>notify('error',event.message));
-})();
-<\/script></body></html>`, []);
-
   useEffect(() => {
     const frame = frameRef.current;
     const timeout = window.setTimeout(() => {
       if (!readyRef.current && !errorReceivedRef.current) { setTracking('error'); setMessage('No se pudo cargar MindAR o la imagen de referencia. Revisá tu conexión.'); }
     }, 15000);
     const receive = (event: MessageEvent) => {
-      if (event.source !== frameRef.current?.contentWindow || event.data?.source !== 'senal-nativa-mindar') return;
+      if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow || event.data?.source !== 'senal-nativa-mindar') return;
       switch (event.data.type) {
         case 'ready': {
           readyRef.current = true;
@@ -214,7 +144,7 @@ ${TARGET_SPECIES.map((_, index) => `<a-entity mindar-image-target="targetIndex: 
         });
       } catch { /* The iframe may already have navigated away. */ }
       try {
-        if (frame) { frame.removeAttribute('srcdoc'); frame.src = 'about:blank'; }
+        if (frame) frame.src = 'about:blank';
       } catch { /* The iframe may already be detached. */ }
       audioRef.current?.pause();
       audioRef.current = null;
@@ -240,12 +170,12 @@ ${TARGET_SPECIES.map((_, index) => `<a-entity mindar-image-target="targetIndex: 
   ];
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-forest-950 sm:p-3">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Escáner de señales', 'Sign scanner')} className="fixed inset-0 z-[60] flex items-center justify-center bg-forest-950 sm:p-3">
       <div className="relative h-full w-full overflow-hidden bg-black sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-forest-800">
-        <iframe key={attempt} ref={frameRef} title="Visor MindAR de aves" srcDoc={scene} allow="camera; accelerometer; gyroscope"
+        <iframe key={attempt} ref={frameRef} tabIndex={-1} title={tx('Visor MindAR de aves', 'MindAR bird viewer')} src="/ar/viewer.html" allow="camera; accelerometer; gyroscope"
           className="absolute inset-0 w-full h-full border-0" />
         {revealTarget !== null && <div className="absolute inset-0 z-40 flex items-center justify-center bg-forest-950/75 p-5 backdrop-blur-sm motion-safe:animate-fadeIn">
-          <section role="dialog" aria-modal="true" aria-labelledby="discovery-reveal-title" className="ui-card flex max-h-[calc(100dvh-2.5rem)] w-full max-w-sm flex-col gap-2 overflow-y-auto p-3 text-center shadow-2xl sm:gap-4 sm:p-5">
+          <section ref={revealRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="discovery-reveal-title" className="ui-card flex max-h-[calc(100dvh-2.5rem)] w-full max-w-sm flex-col gap-2 overflow-y-auto p-3 text-center shadow-2xl sm:gap-4 sm:p-5">
             <Sparkles aria-hidden="true" className="mx-auto h-6 w-6 shrink-0 text-amber-300 sm:h-8 sm:w-8" />
             <h2 id="discovery-reveal-title" className="text-xl font-bold text-emerald-200 sm:text-2xl">{tx('¡Nuevo descubrimiento!', 'New discovery!')}</h2>
             <img src={TARGET_BIRDS[revealTarget].image} alt="" className="mx-auto max-h-[22dvh] w-full max-w-[min(100%,20rem)] shrink-0 rounded-2xl object-contain sm:max-h-52" />

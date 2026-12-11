@@ -55,7 +55,7 @@ export function StationChallengeModal({ station, profile, initialToken, practice
     if (video.current) video.current.srcObject = null;
   };
   const close = () => { release(); onClose(); };
-  useModalEscape(true, close);
+  const dialogRef = useModalEscape(true, close);
 
   const acceptText = (text: string) => {
     const result = parseStationQr(text);
@@ -137,7 +137,7 @@ export function StationChallengeModal({ station, profile, initialToken, practice
     completed: { label: tx("Estación completada", "Station completed"), icon: <Award /> }, 'already-completed': { label: tx("Estación completada anteriormente", "Station previously completed"), icon: <CheckCircle /> },
     'practice-done': { label: tx("Práctica completada — sin recompensa", "Practice completed — no reward"), icon: <CheckCircle /> }
   };
-  return <div role="dialog" aria-modal="true" aria-label={tx('Escáner QR y desafío de estación', 'Station QR scanner and challenge')} className="fixed inset-0 z-60 flex items-center justify-center p-3 bg-black/90 animate-fadeIn">
+  return <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Escáner QR y desafío de estación', 'Station QR scanner and challenge')} className="fixed inset-0 z-60 flex items-center justify-center p-3 bg-black/90 animate-fadeIn">
     <div className="pb-safe min-h-0 w-full max-w-sm max-h-[92dvh] overflow-y-auto rounded-3xl bg-surface-900 border border-teal-400 p-4 shadow-2xl space-y-3">
       <ModalHeader title={tx('Escáner QR y desafío de estación', 'Station QR scanner and challenge')} onClose={close} icon={<QrCode />} />
       {practice && <p className="p-3 rounded-xl border border-amber-400 text-amber-200 text-xs font-bold">{tx("Modo práctica — no otorga XP ni valida la estación", "Practice mode — no XP or station validation")}</p>}

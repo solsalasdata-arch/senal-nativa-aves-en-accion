@@ -661,7 +661,7 @@ class SoundManager {
     if (key.includes('017') || key.includes('pava')) return '/assets/aves/17-Pava de los yungas.mp3';
     if (key.includes('018') || key.includes('aratinga') || key.includes('calancate') || key.includes('loro') || key.includes('parrot')) return '/assets/aves/18-Aratinga mitrada.mp3';
     if (key.includes('019') || key.includes('naranjero') || key.includes('azul y amarilla')) return '/assets/aves/19-Tangara azul y amarilla.mp3';
-    if (key.includes('020') || key.includes('ticotico') || key.includes('chinchero')) return '/assets/aves/20-Ticotico cejicanelo.mp3';
+    if (key.includes('020') || key.includes('ticotico')) return '/assets/aves/20-Ticotico cejicanelo.mp3';
     if (key.includes('021') || key.includes('bayo') || key.includes('músico') || key.includes('musico')) return '/assets/aves/21-Tordo bayo.mp3';
     return null;
   }

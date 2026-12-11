@@ -77,7 +77,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
     }
   }, [isOpen, allowedInitialMode]);
 
-  useModalEscape(isOpen, onClose);
+  const dialogRef = useModalEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -138,7 +138,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
   const activeAngleInfo = studyAngles.find(a => a.id === selectedStudyAngle) || studyAngles[0];
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={tx('Perfil y avatar', 'Profile and avatar')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Perfil y avatar', 'Profile and avatar')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* TOP NAVIGATION SWITCHER */}
         <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('Perfil y avatar', 'Profile and avatar')} subtitle={tx('Tu explorador y tus compañeros', 'Your explorer and companions')} icon={<User aria-hidden="true" className="h-5 w-5" />} onClose={() => {

@@ -1,6 +1,4 @@
 import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
-import LandingPage from './LandingPage.tsx';
 import './index.css';
 
 // Existing station QR codes point to /?sn=... . Keep them opening the app
@@ -25,7 +23,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
-createRoot(document.getElementById('root')!).render(
-  isAppRoute ? <App /> : <LandingPage />
+const root = createRoot(document.getElementById('root')!);
+const route = isAppRoute ? import('./App.tsx') : import('./LandingPage.tsx');
+void route.then(({ default: Page }) => root.render(<Page />)).catch(() =>
+  root.render(<p role="alert" className="p-4">No se pudo cargar Señal Nativa. Volvé a abrir la página cuando tengas conexión.</p>)
 );
-

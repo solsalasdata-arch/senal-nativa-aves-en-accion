@@ -69,7 +69,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
     onConsumeInitialToken?.();
   }, [isOpen, initialStationToken, onConsumeInitialToken]);
 
-  useModalEscape(isOpen, () => {
+  const dialogRef = useModalEscape(isOpen, () => {
     if (showRareBirdsModal) setShowRareBirdsModal(false);
     else if (showChallengeModal) {
       setShowChallengeModal(false);
@@ -168,7 +168,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
       : '/assets/aistudio/Buttons_with_padlocks_2b5ce3b6.jpg';
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={tx('Estaciones Digitales y Senderos', 'Digital Stations & Trail Map')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Estaciones Digitales y Senderos', 'Digital Stations & Trail Map')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Cabecera Oficial */}
         <div className="px-3.5 py-2.5 bg-surface-950 border-b border-teal-900/60">

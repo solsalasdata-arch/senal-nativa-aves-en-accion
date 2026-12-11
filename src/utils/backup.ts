@@ -1,5 +1,22 @@
 import type { PhotoRef, PlayerProfile } from '../types/game';
-import { createDefaultProfile, normalizeEquippedGear } from './storage';
+import { createDefaultProfile, normalizeEquippedGear, readPreRestoreProfile } from './storage';
+
+export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+export const BACKUP_SIZE_ERROR = 'El respaldo supera el límite de 5 MiB.';
+
+export async function readLocalBackup(file: Pick<File, 'size' | 'text'>): Promise<ParsedBackup> {
+  if (file.size > MAX_BACKUP_BYTES) return { ok: false, error: BACKUP_SIZE_ERROR };
+  return parseBackup(await file.text());
+}
+
+export function readPreRestoreBackup(profileId: string): ParsedBackup {
+  try {
+    const raw = readPreRestoreProfile(profileId);
+    return raw ? parseBackup(raw) : { ok: false, error: 'No hay una copia previa de este perfil.' };
+  } catch {
+    return { ok: false, error: 'No se pudo leer la copia previa de este perfil.' };
+  }
+}
 
 export type BackupPhoto = { ref: PhotoRef; dataUrl: string };
 export function buildBackup(profile: PlayerProfile, photos?: BackupPhoto[]) {

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020617}
+body{position:relative}
+video{position:absolute!important;z-index:0!important;display:block!important;visibility:visible!important}
+a-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1!important;background:transparent!important}
+a-scene canvas,.a-canvas{background:transparent!important} .a-enter-vr,.a-enter-ar{display:none!important}</style>
+<script crossorigin="anonymous" src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<script>
+(function(){
+ const devices=navigator.mediaDevices;
+ if(!devices || typeof devices.getUserMedia!=='function') return;
+ const request=devices.getUserMedia.bind(devices);
+ try{
+  Object.defineProperty(devices,'getUserMedia',{configurable:true,value:(constraints)=>{
+   const requestedVideo=constraints && constraints.video;
+   if(!requestedVideo || typeof requestedVideo!=='object') return request(constraints);
+   return request({...constraints,video:{...requestedVideo,width:requestedVideo.width ?? {ideal:1280},height:requestedVideo.height ?? {ideal:720}}});
+  }});
+ }catch(_){/* Keep the browser's default camera settings if the method cannot be wrapped. */}
+})();
+</script>
+</head><body>
+<a-scene mindar-image="imageTargetSrc: /ar/targets.mind; autoStart: true; uiLoading: no; uiScanning: no; uiError: no;"
+ color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true; alpha: true" background="color: #000000; transparent: true"
+ vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded>
+
+<a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+<a-entity mindar-image-target="targetIndex: 0" id="target-0"></a-entity>
+<a-entity mindar-image-target="targetIndex: 1" id="target-1"></a-entity>
+<a-entity mindar-image-target="targetIndex: 2" id="target-2"></a-entity>
+<a-entity mindar-image-target="targetIndex: 3" id="target-3"></a-entity>
+</a-scene>
+<script>
+(function(){
+ const notify=(type,detail)=>parent.postMessage({source:'senal-nativa-mindar',type,detail},location.origin);
+ for (const target of document.querySelectorAll('a-entity[mindar-image-target]')) {
+  const targetIndex = Number(target.id.slice('target-'.length));
+  target.addEventListener('targetFound', () => notify('found', { targetIndex }));
+  target.addEventListener('targetLost', () => notify('lost', { targetIndex }));
+ }
+ const scene=document.querySelector('a-scene');
+ async function improveCameraFocus(){
+  // Reuse MindAR's own video stream; never open a second camera.
+  const video=document.querySelector('video');
+  const track=video && video.srcObject && video.srcObject.getVideoTracks()[0];
+  if(!track || !track.applyConstraints) return;
+  const capabilities=track.getCapabilities ? track.getCapabilities() : {};
+  if(!Array.isArray(capabilities.focusMode) || !capabilities.focusMode.includes('continuous')) return;
+  try{
+    await track.applyConstraints({advanced:[{focusMode:'continuous'}]});
+  }catch(e){
+    // Focus mode is optional; keep the camera stream running with its default focus.
+  }
+ }
+ scene.addEventListener('arReady',()=>{
+  const renderer=scene.renderer;
+  if(renderer){renderer.setClearColor(0x000000,0);renderer.setClearAlpha(0);}
+  improveCameraFocus().catch(()=>{});
+  const video=document.querySelector('video');
+  notify('ready',{width:video?.videoWidth || 0,height:video?.videoHeight || 0});
+ });
+ const cameraError=async(error)=>{
+  let name=error && (error.name || (error.error && error.error.name));
+  if(!name){
+   try{
+    const permission=await navigator.permissions?.query({name:'camera'});
+    if(permission && permission.state==='denied') name='NotAllowedError';
+   }catch(_){}
+  }
+  notify('error',name==='NotAllowedError' ? 'Permiso de cámara denegado. Habilitalo en tu navegador.' : name==='NotFoundError' ? 'No se encontró una cámara en este dispositivo.' : 'No se pudo iniciar MindAR o la cámara. Revisá los permisos y la conexión.');
+ };
+ scene.addEventListener('arError',(event)=>cameraError(event.detail));
+ window.addEventListener('unhandledrejection',(event)=>cameraError(event.reason));
+ window.addEventListener('error',(event)=>notify('error',event.message));
+})();
+</script></body></html>

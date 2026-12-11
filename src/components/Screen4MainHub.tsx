@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import { useModalEscape } from './ui/useModalEscape';
 import {
   Menu, Map, ScanLine, Bird, Award, Volume2, ShoppingBag, Users,
   HelpCircle, Camera, Cloud, Settings, LogOut, BookOpen, UserRound,
@@ -50,29 +51,11 @@ export const Screen4MainHub: React.FC<Screen4MainHubProps> = ({
   onOpenMiroAvatar, onChangePlayer, onBackToSplash,
 }) => {
   const { lang, tx } = useLanguage();
-  const sheetRef = useRef<HTMLElement>(null);
+  const sheetRef = useModalEscape<HTMLElement>(!!hubSheet, () => onHubSheetChange(null));
   const completed = missions.filter(mission => mission.completed).length;
   const percent = missions.length ? Math.min(100, Math.round(completed / missions.length * 100)) : 0;
   const openSheet = (sheet: HubSheet) => { soundManager.playClick(); onHubSheetChange(sheet); };
   const navigate = (action: () => void) => { soundManager.playClick(); onHubSheetChange(null); action(); };
-
-  useEffect(() => {
-    if (!hubSheet) return;
-    const previousFocus = document.activeElement as HTMLElement | null;
-    const sheet = sheetRef.current;
-    sheet?.querySelector<HTMLButtonElement>('button')?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); onHubSheetChange(null); }
-      if (event.key !== 'Tab' || !sheet) return;
-      const targets = [...sheet.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input, [tabindex="0"]')].filter(el => el.getClientRects().length);
-      const first = targets[0];
-      const last = targets[targets.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => { document.removeEventListener('keydown', onKeyDown); previousFocus?.focus(); };
-  }, [hubSheet, onHubSheetChange]);
 
   const stats = [
     [tx('Observaciones reales', 'Real observations'), playerProfile.fieldJournal.filter(isRealObservation).length],
@@ -114,7 +97,7 @@ export const Screen4MainHub: React.FC<Screen4MainHubProps> = ({
     </nav>
 
     {hubSheet && <div className="ui-overlay z-50 flex items-end justify-center animate-fadeIn">
-      <section ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby="hub-sheet-title" className="ui-sheet flex max-h-[94dvh] w-full max-w-md flex-col overflow-hidden">
+      <section ref={sheetRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="hub-sheet-title" className="ui-sheet flex max-h-[94dvh] w-full max-w-md flex-col overflow-hidden">
         <div className="shrink-0"><ModalHeader title={titles[hubSheet]} titleId="hub-sheet-title" onClose={() => onHubSheetChange(null)} /></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {hubSheet === 'more' && <div className="space-y-5">
