@@ -18,7 +18,7 @@ const bundle = await build({
     name: 'app-handler-harness',
     setup(builder) {
       builder.onResolve({ filter: /^\//, namespace: 'test-hooks' }, args => ({ path: args.path, external: true }));
-      builder.onResolve({ filter: /^react$/ }, args => args.importer.replaceAll('\\', '/').endsWith('/src/App.tsx')
+      builder.onResolve({ filter: /^react$/ }, args => /\/src\/(App\.tsx|hooks\/usePlayerProfiles\.ts)$/.test(args.importer.replaceAll('\\', '/'))
         ? { path: 'react-hooks', namespace: 'test-hooks' } : { path: require.resolve('react'), external: true });
       builder.onResolve({ filter: /^react\// }, args => ({ path: require.resolve(args.path), external: true }));
       builder.onLoad({ filter: /.*/, namespace: 'test-hooks' }, () => ({ contents: `
@@ -99,6 +99,21 @@ test('switching profiles changes the React key of the retained trivia view', () 
   app.render();
   assert.equal(trivia().props.playerProfile.id, second.id);
   assert.equal(trivia().key, second.id);
+});
+
+test('local restore without photos stays with the original profile after a switch and snapshots its latest progress', async () => {
+  const first = { ...createDefaultProfile('Ana'), xp: 5 };
+  const second = { ...createDefaultProfile('Omar'), id: 'restore-other-player', xp: 40 };
+  const app = harness([first, second]);
+  const pending = app.find('OptionsModal').onRestoreProfileData({ ...first, xp: 200 }, []);
+  assert.equal(app.find('TriviaAndBirdGuideModal').onUnlockAcoustic('007-benteveo', 10).saved, true);
+  assert.equal(app.find('MiroFlowAndAvatarModal').onSelectProfile(second.id).saved, true);
+  assert.equal((await pending).saved, true);
+  assert.equal(app.current().xp, 200);
+  assert.equal(JSON.parse(app.data.get(`senial_nativa_pre_restore_${first.id}`)!).xp, 15);
+  app.render();
+  assert.equal(app.find('TriviaAndBirdGuideModal').playerProfile.id, second.id);
+  assert.equal(app.find('TriviaAndBirdGuideModal').playerProfile.xp, 40);
 });
 test('restoring inline legacy photos migrates them without changing profile ID or waiting for reload', async () => {
   const app = harness();

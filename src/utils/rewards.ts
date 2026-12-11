@@ -40,3 +40,18 @@ export function awardQuizLevelUp(profile: PlayerProfile): RewardResult {
     questionsAnswered: Math.max(5, profile.questionsAnswered),
     missions: profile.missions.map(m => m.id === 'm-desafiante' ? { ...m, progress: Math.max(5, m.progress), completed: true } : m) } };
 }
+
+export function withRisingObserverBadge(profile: PlayerProfile, updates: Partial<PlayerProfile>): Partial<PlayerProfile> {
+  const next = { ...profile, ...updates };
+  return next.sightingsCompleted >= 1 && next.questionsAnswered >= 5 && !next.hasRisingObserverBadge
+    ? { ...updates, ...awardQuizLevelUp(next).updates } : updates;
+}
+
+export function advanceTrivia(profile: PlayerProfile, count: number): Partial<PlayerProfile> {
+  const questions = Math.max(count, profile.questionsAnswered);
+  return withRisingObserverBadge(profile, {
+    questionsAnswered: questions,
+    xp: profile.xp + (count > profile.questionsAnswered ? 20 : 0),
+    missions: profile.missions.map(m => m.id === 'm-desafiante' ? { ...m, progress: questions, completed: questions >= 5 } : m)
+  });
+}

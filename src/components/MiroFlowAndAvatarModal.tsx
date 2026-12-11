@@ -64,7 +64,8 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
   onOpenQuiz
 }) => {
   const { tx } = useLanguage();
-  const isAdmin = typeof location !== 'undefined' && new URLSearchParams(location.search).has('admin');
+  const isAdmin = import.meta.env?.DEV === true && typeof location !== 'undefined'
+    && new URLSearchParams(location.search).has('admin');
   const allowedInitialMode = initialMode === 'miro_flow' && !isAdmin ? 'yo_jugadores' : initialMode;
   const [topSection, setTopSection] = useState<'yo_jugadores' | 'miro_flow' | 'character_study'>(allowedInitialMode);
   const [profileSubTab, setProfileSubTab] = useState<'yo' | 'jugadores'>('yo');
