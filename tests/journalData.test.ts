@@ -2,13 +2,29 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDefaultProfile, saveProfilesList, loadProfilesList, commitProfile, savePreRestoreProfile } from '../src/utils/storage';
 import { buildScientificReportText, countsTowardDetailBadge, deriveStationEntries, filterJournal, getEntryCategory, hasPhotoEvidence, isRealObservation } from '../src/utils/journal';
-import { awardJournalEntry, awardCompanionPhoto, awardQuizLevelUp } from '../src/utils/rewards';
+import { advanceTrivia, awardJournalEntry, awardCompanionPhoto, awardQuizLevelUp } from '../src/utils/rewards';
 import { buildBackup, parseBackup, readPreRestoreBackup } from '../src/utils/backup';
 import { completeMindARChallenge, registerMindARDiscovery } from '../src/utils/mindarProgress';
 import { completeStation } from '../src/utils/stationProgress';
 import { CHECKPOINTS_DATA } from '../src/data/birdsData';
 import { buildStationToken } from '../src/utils/stationQr';
 import type { JournalEntry } from '../src/types/game';
+
+test('trivia preserves prior progress and adds the observer badge once after a sighting', () => {
+  const initial = createDefaultProfile();
+  assert.equal(advanceTrivia(initial, 0).xp, initial.xp);
+  const beforeSighting = { ...initial, ...advanceTrivia(initial, 5) };
+  assert.equal(beforeSighting.xp, initial.xp + 20);
+  assert.equal(beforeSighting.hasRisingObserverBadge, false);
+  const afterSighting = { ...beforeSighting, sightingsCompleted: 1 };
+  const awarded = { ...afterSighting, ...advanceTrivia(afterSighting, 5) };
+  assert.equal(awarded.xp, initial.xp + 170);
+  assert.equal(awarded.hasRisingObserverBadge, true);
+  assert.equal(awarded.missions.find(m => m.id === 'm-desafiante')?.completed, true);
+  const replay = advanceTrivia(awarded, 2);
+  assert.equal(replay.questionsAnswered, 5);
+  assert.equal(replay.xp, awarded.xp);
+});
 
 function storage() {
   const data = new Map<string, string>();

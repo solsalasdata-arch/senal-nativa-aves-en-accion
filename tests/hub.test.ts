@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Screen4MainHub, HubSheet } from '../src/components/Screen4MainHub';
@@ -47,7 +50,7 @@ test('missions preserve supplied rewards and handle empty mission lists without 
   assert.doesNotMatch(empty, /NaN|Infinity/);
 });
 
-test('Miro architecture is admin-only, including direct initial-mode requests', () => {
+test('Miro architecture requires both a development build and ?admin, even with a direct initial-mode request', async () => {
   const miroProps = {
     isOpen: true, initialMode: 'miro_flow' as const, onClose: noop,
     activeProfile: playerProfile, profiles: [playerProfile], onSelectProfile: noop,
@@ -55,15 +58,30 @@ test('Miro architecture is admin-only, including direct initial-mode requests', 
     onOpenMap: noop, onOpenSighting: noop, onOpenBirds: noop,
     onOpenShop: noop, onOpenSquads: noop, onOpenQuiz: noop,
   };
-  const publicView = renderToStaticMarkup(React.createElement(MiroFlowAndAvatarModal, miroProps));
+  const require = createRequire(import.meta.url);
+  const loadMode = async (dev: boolean) => {
+    const bundle = await build({
+      entryPoints: [fileURLToPath(new URL('../src/components/MiroFlowAndAvatarModal.tsx', import.meta.url))],
+      bundle: true, write: false, platform: 'node', format: 'cjs', packages: 'external',
+      define: { 'import.meta.env': JSON.stringify({ DEV: dev }) }
+    });
+    const module = { exports: {} as { MiroFlowAndAvatarModal: typeof MiroFlowAndAvatarModal } };
+    new Function('require', 'module', 'exports', bundle.outputFiles[0].text)(require, module, module.exports);
+    return module.exports.MiroFlowAndAvatarModal;
+  };
+  const [DevMiro, ProductionMiro] = await Promise.all([loadMode(true), loadMode(false)]);
+  const publicView = renderToStaticMarkup(React.createElement(DevMiro, miroProps));
   assert.doesNotMatch(publicView, /FLUJO MIRO|ARQUITECTURA OFICIAL DEL PROYECTO/);
   assert.match(publicView, /ESTUDIO 3D/);
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'location');
   Object.defineProperty(globalThis, 'location', { configurable: true, value: { search: '?admin' } });
   try {
-    const adminView = renderToStaticMarkup(React.createElement(MiroFlowAndAvatarModal, miroProps));
+    const adminView = renderToStaticMarkup(React.createElement(DevMiro, miroProps));
     assert.match(adminView, /FLUJO MIRO/);
     assert.match(adminView, /ARQUITECTURA OFICIAL DEL PROYECTO/);
+    const productionView = renderToStaticMarkup(React.createElement(ProductionMiro, miroProps));
+    assert.doesNotMatch(productionView, /FLUJO MIRO|ARQUITECTURA OFICIAL DEL PROYECTO/);
+    assert.match(productionView, /ESTUDIO 3D/);
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'location', descriptor);
     else delete (globalThis as { location?: unknown }).location;
