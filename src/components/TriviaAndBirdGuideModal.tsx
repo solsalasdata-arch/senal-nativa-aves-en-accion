@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { ModalHeader, EmptyState } from './ui';
 import { useModalEscape } from './ui/useModalEscape';
 import { SaveResult, SAVE_ERROR, saveResultMessage } from '../utils/profileActions';
@@ -33,6 +33,10 @@ import { getMindARDiscoveredSpecies } from '../utils/mindarProgress';
 import { CATALOG_BIRDS_DATA, PACK_EXTRA_BIRDS_DATA, TRIVIA_QUESTIONS, CHECKPOINTS_DATA, findCatalogBird } from '../data/birdsData';
 import { CatalogBird, JournalEntry, PlayerProfile } from '../types/game';
 import { useLanguage, localizeTriviaQuestions, localizeCatalogBird } from '../utils/i18n';
+
+function pauseAudioOnDetach(audio: HTMLAudioElement | null) {
+  if (audio) return () => audio.pause();
+}
 
 interface TriviaAndBirdGuideModalProps {
   isOpen: boolean;
@@ -277,13 +281,10 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
     CATALOG_BIRDS_DATA.find((b) => b.catalogNumber === '007') || CATALOG_BIRDS_DATA[0]
   );
   const [audioIsPlaying, setAudioIsPlaying] = useState(false);
-  const [activeAudioUrl, setActiveAudioUrl] = useState<string>(
-    (CATALOG_BIRDS_DATA.find((b) => b.catalogNumber === '007') || CATALOG_BIRDS_DATA[0]).audioUrl
-  );
   const [waveTick, setWaveTick] = useState(0);
   const [audioGuess, setAudioGuess] = useState<string | null>(null);
   const [audioResult, setAudioResult] = useState<'correct' | 'wrong' | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playbackRef = useRef<AbortController | null>(null);
 
   // Trivia State (5 Questions)
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
@@ -299,14 +300,15 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
     if (initialTab) {
       setActiveTab(initialTab);
     }
-    if (!isOpen) {
-      soundManager.stopCurrentAudio();
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-      setAudioIsPlaying(false);
-    }
   }, [initialTab, isOpen]);
+
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      setAudioIsPlaying(false);
+      return;
+    }
+    return () => playbackRef.current?.abort();
+  }, [isOpen]);
 
   useEffect(() => {
     if (!audioIsPlaying) return;
@@ -325,38 +327,12 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
 
   if (!isOpen) return null;
 
-  // Real HTML5 <audio> Dispatcher: plays the exact .mp3 file from /assets/aves/ using encodeURI()
   const playSoundForBird = (bird: CatalogBird) => {
-    const mp3Path = bird.audioUrl || soundManager.resolveBirdMp3Url(bird.id || bird.commonName);
-    if (!mp3Path) {
-      audioRef.current?.pause();
-      soundManager.stopCurrentAudio();
-      setAudioIsPlaying(true);
-      soundManager.playBirdSound(bird.soundType, () => setAudioIsPlaying(false));
-      return;
-    }
-    const encodedPath = mp3Path.includes('%') ? mp3Path : encodeURI(mp3Path);
-    setActiveAudioUrl(encodedPath);
+    playbackRef.current?.abort();
+    const playback = new AbortController();
+    playbackRef.current = playback;
     setAudioIsPlaying(true);
-
-    soundManager.stopCurrentAudio();
-    if (audioRef.current) {
-      try {
-        audioRef.current.pause();
-        audioRef.current.src = encodedPath;
-        audioRef.current.currentTime = 0;
-        const playPromise = audioRef.current.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            soundManager.playBirdSound(mp3Path, () => setAudioIsPlaying(false));
-          });
-        }
-        return;
-      } catch {
-        // Fallback to soundManager
-      }
-    }
-    soundManager.playBirdSound(mp3Path, () => setAudioIsPlaying(false));
+    soundManager.playBirdSound(bird.audioUrl || bird.id || bird.soundType, () => setAudioIsPlaying(false), playback.signal);
   };
 
   const featuredChinchero = findCatalogBird('022')!;
@@ -570,16 +546,6 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
 
   return (
     <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('COLECCIÓN DE AVES · YUNGAS', 'BIRD COLLECTION · YUNGAS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
-      {/* Hidden Real HTML5 Audio Element connected to /assets/aves/*.mp3 */}
-      <audio
-        ref={audioRef}
-        src={activeAudioUrl}
-        preload="auto"
-        onPlay={() => setAudioIsPlaying(true)}
-        onPause={() => setAudioIsPlaying(false)}
-        onEnded={() => setAudioIsPlaying(false)}
-        className="hidden"
-      />
       <div
         className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl"
       >
@@ -1031,6 +997,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   )}
                 </p>
                 <audio
+                  ref={pauseAudioOnDetach}
                   controls
                   src={encodeURI(audioTargetBird.audioUrl)}
                   onPlay={() => setAudioIsPlaying(true)}
@@ -1653,6 +1620,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     })}
                   </div>
                   {localizedInspBird.audioUrl && <audio
+                    ref={pauseAudioOnDetach}
                     controls
                     src={encodeURI(localizedInspBird.audioUrl)}
                     onPlay={() => setAudioIsPlaying(true)}

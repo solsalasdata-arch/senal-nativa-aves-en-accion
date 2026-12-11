@@ -205,8 +205,8 @@ class SoundManager {
   }
 
   // 1. Tucán Grande (Ramphastos toco): Deep rhythmic croak "grrr-ock, grrr-ock, grrr-ock"
-  public playToucanCall() {
-    this.stopCurrentAudio();
+  public playToucanCall(output?: AudioNode) {
+    if (!output) this.stopCurrentAudio();
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -232,7 +232,7 @@ class SoundManager {
       mod.connect(modGain);
       modGain.connect(osc.frequency);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
 
       mod.start(start);
       osc.start(start);
@@ -282,7 +282,7 @@ class SoundManager {
   }
 
   // 2. Benteveo Común (Pitangus sulphuratus): Bright trisilábico "¡Bien-te-veo!"
-  public playBenteveoCall() {
+  public playBenteveoCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -310,14 +310,14 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.008, t0 + s.dur);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
       osc.start(t0);
       osc.stop(t0 + s.dur + 0.02);
     });
   }
 
   // 3. Chinchero Chico (Lepidocolaptes angustirostris): Rapid descending woodcreeper trill "ti-ti-ti-tirrr"
-  public playChincheroCall() {
+  public playChincheroCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -335,14 +335,14 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.008, start + 0.055);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
       osc.start(start);
       osc.stop(start + 0.06);
     }
   }
 
   // 4. Urutaú / Kakuy (Nyctibius griseus): Melancholic nocturnal lament "Turay, kakuy... pua-pua-uh"
-  public playUrutauCall() {
+  public playUrutauCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -367,14 +367,14 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.008, t0 + n.dur);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
       osc.start(t0);
       osc.stop(t0 + n.dur + 0.02);
     });
   }
 
   // 5. Zorzal Colorado (Turdus rufiventris): Melodious flute phrases
-  public playZorzalCall() {
+  public playZorzalCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -399,14 +399,14 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.008, t0 + p.dur);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
       osc.start(t0);
       osc.stop(t0 + p.dur + 0.02);
     });
   }
 
   // 6. Hornero (Furnarius rufus): Energetic rhythmic duet "ki-ki-ki-ki-kurrr"
-  public playHorneroCall() {
+  public playHorneroCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -423,14 +423,14 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.01, start + 0.07);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
       osc.start(start);
       osc.stop(start + 0.075);
     }
   }
 
   // 7. Loro Alisero (Amazona tucumana): Metallic flock squawks "kree-ah! kree-ah!"
-  public playParrotCall() {
+  public playParrotCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -457,7 +457,7 @@ class SoundManager {
       mod.connect(modGain);
       modGain.connect(osc.frequency);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
 
       mod.start(t0);
       osc.start(t0);
@@ -467,7 +467,7 @@ class SoundManager {
   }
 
   // 8. Picaflor Cometa (Sappho sparganurus): Rapid wing hum + sharp high "tsik-tsik-tsik"
-  public playHummingbirdCall() {
+  public playHummingbirdCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -483,7 +483,7 @@ class SoundManager {
     humGain.gain.setValueAtTime(0.08, now);
     humGain.gain.exponentialRampToValueAtTime(0.008, now + 1.15);
     humOsc.connect(humGain);
-    humGain.connect(ctx.destination);
+    humGain.connect(output ?? ctx.destination);
     humOsc.start(now);
     humOsc.stop(now + 1.2);
 
@@ -501,14 +501,14 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.008, t0 + 0.06);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
       osc.start(t0);
       osc.stop(t0 + 0.065);
     });
   }
 
   // 9. Chiricote (Aramides cajaneus): Syncopated rail chorus "¡chi-ri-co-te! ¡chi-ri-co-te!"
-  public playChiricoteCall() {
+  public playChiricoteCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -535,14 +535,14 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.008, t0 + p.dur);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
       osc.start(t0);
       osc.stop(t0 + p.dur + 0.015);
     });
   }
 
   // 10. Jote Real (Sarcoramphus papa): Thermal soaring wind whoosh + low guttural clicks
-  public playRaptorCall() {
+  public playRaptorCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -570,7 +570,7 @@ class SoundManager {
 
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(output ?? ctx.destination);
     noise.start(now);
 
     // Low beak click/croak
@@ -583,14 +583,14 @@ class SoundManager {
       g.gain.setValueAtTime(0.12, now + offset);
       g.gain.exponentialRampToValueAtTime(0.008, now + offset + 0.13);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(output ?? ctx.destination);
       osc.start(now + offset);
       osc.stop(now + offset + 0.14);
     });
   }
 
   // 11. Carpintero Lomo Blanco (Campephilus leucopogon): Resonant double drum "¡toc-toc!" on hollow trunk
-  public playWoodpeckerCall() {
+  public playWoodpeckerCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -606,14 +606,14 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.008, t0 + 0.07);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
       osc.start(t0);
       osc.stop(t0 + 0.075);
     });
   }
 
   // 12. Martín Pescador Grande (Megaceryle torquata): Dry rapid rattle "kerr-kerr-kerr"
-  public playKingfisherCall() {
+  public playKingfisherCall(output?: AudioNode) {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -629,7 +629,7 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.008, t0 + 0.055);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output ?? ctx.destination);
       osc.start(t0);
       osc.stop(t0 + 0.06);
     }
@@ -667,42 +667,64 @@ class SoundManager {
   }
 
   // Unified dispatcher by soundType, birdId or audioUrl so every species plays its real MP3 file (with Web Audio fallback)
-  public playBirdSound(soundTypeOrBirdId: string, onEnd?: () => void) {
+  public playBirdSound(soundTypeOrBirdId: string, onEnd?: () => void, signal?: AbortSignal) {
+    if (signal?.aborted) return;
+    let output: GainNode | undefined;
     const mp3Url = this.resolveBirdMp3Url(soundTypeOrBirdId);
     const fallbackSynth = () => {
+      if (signal?.aborted) return;
+      if (signal) {
+        const ctx = this.getContext();
+        if (!ctx) return;
+        output = ctx.createGain();
+        output.connect(ctx.destination);
+      }
       const key = soundTypeOrBirdId.toLowerCase();
       if (key.includes('benteveo')) {
-        this.playBenteveoCall();
+        this.playBenteveoCall(output);
       } else if (key.includes('chinchero') || key.includes('ticotico')) {
-        this.playChincheroCall();
+        this.playChincheroCall(output);
       } else if (key.includes('urutau') || key.includes('kakuy')) {
-        this.playUrutauCall();
+        this.playUrutauCall(output);
       } else if (key.includes('zorzal') || key.includes('rey') || key.includes('tangara') || key.includes('naranjero') || key.includes('chingolo') || key.includes('jilguero')) {
-        this.playZorzalCall();
+        this.playZorzalCall(output);
       } else if (key.includes('hornero') || key.includes('tero')) {
-        this.playHorneroCall();
+        this.playHorneroCall(output);
       } else if (key.includes('chiricote') || key.includes('pava')) {
-        this.playChiricoteCall();
+        this.playChiricoteCall(output);
       } else if (key.includes('jote') || key.includes('raptor') || key.includes('milano') || key.includes('carancho')) {
-        this.playRaptorCall();
+        this.playRaptorCall(output);
       } else if (key.includes('parrot') || key.includes('loro') || key.includes('aratinga') || key.includes('urraca')) {
-        this.playParrotCall();
+        this.playParrotCall(output);
       } else if (key.includes('hummingbird') || key.includes('picaflor') || key.includes('vencejo') || key.includes('parula') || key.includes('candelita')) {
-        this.playHummingbirdCall();
+        this.playHummingbirdCall(output);
       } else if (key.includes('carpintero') || key.includes('woodpecker')) {
-        this.playWoodpeckerCall();
+        this.playWoodpeckerCall(output);
       } else if (key.includes('pescador') || key.includes('kingfisher')) {
-        this.playKingfisherCall();
+        this.playKingfisherCall(output);
       } else {
-        this.playToucanCall();
+        this.playToucanCall(output);
       }
     };
 
+    let recording: HTMLAudioElement | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = () => {
+      output?.disconnect();
+      clearTimeout(timer);
+      if (recording && recording === this.currentAudio) this.stopCurrentAudio();
+    };
+    const finish = () => {
+      signal?.removeEventListener('abort', stop);
+      output?.disconnect();
+      if (!signal?.aborted) onEnd?.();
+    };
+    signal?.addEventListener('abort', stop, { once: true });
     if (mp3Url) {
-      this.playAudioUrl(mp3Url, onEnd, fallbackSynth);
+      recording = this.playAudioUrl(mp3Url, finish, fallbackSynth);
     } else {
       fallbackSynth();
-      if (onEnd) setTimeout(onEnd, 1500);
+      if (onEnd || signal) timer = setTimeout(finish, 1500);
     }
   }
 

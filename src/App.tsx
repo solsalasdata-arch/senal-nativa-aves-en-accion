@@ -567,7 +567,6 @@ export default function App() {
       try {
         const target = loadProfilesList().find(p => p.id === profileId);
         if (!target) throw new Error(SAVE_ERROR);
-        savePreRestoreProfile(target);
         const imported = await importBackupPhotos(restored as PlayerProfile, photos, target);
         newRefs = imported.newRefs;
         const result = await commitRestore(imported.profile);

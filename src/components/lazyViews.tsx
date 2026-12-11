@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType } from 'react';
+import { Component, lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react';
 import { useModalEscape } from './ui/useModalEscape';
 
 function LoadingDialog({ onClose }: { onClose: () => void }) {
@@ -9,18 +9,51 @@ function LoadingDialog({ onClose }: { onClose: () => void }) {
   </div>;
 }
 
+function LoadErrorDialog({ onClose, onRetry }: { onClose: () => void; onRetry: () => void }) {
+  const dialogRef = useModalEscape(true, onClose);
+  return <div ref={dialogRef} tabIndex={-1} className="ui-overlay z-50 grid place-content-center gap-3 p-4 text-center" role="alertdialog" aria-modal="true" aria-label="No se pudo cargar esta sección">
+    <p>No se pudo cargar esta sección. Revisá la conexión e intentá de nuevo. Si el error continúa, volvé a cargar la página.</p>
+    <button type="button" onClick={onClose}>Cerrar</button>
+    <button type="button" onClick={onRetry}>Reintentar</button>
+  </div>;
+}
+
+class ModalLoadBoundary extends Component<{
+  children: ReactNode; isOpen: boolean; onClose: () => void; onRetry: () => void;
+}, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    const { children, isOpen, onClose, onRetry } = this.props;
+    if (!this.state.failed) return children;
+    return isOpen ? <LoadErrorDialog onClose={onClose} onRetry={onRetry} /> : null;
+  }
+}
+
 function onDemand<Props extends { isOpen: boolean; onClose: () => void }>(
-  load: () => Promise<{ default: ComponentType<Props> }>
+  load: () => Promise<{ default: ComponentType<Props> }>,
+  keepMounted = false
 ) {
-  const View = lazy(load);
+  const InitialView = lazy(load);
   return function OnDemandView(props: Props) {
-    if (!props.isOpen) return null;
-    return <Suspense fallback={<LoadingDialog onClose={props.onClose} />}>
-      <View {...props} />
-    </Suspense>;
+    const [opened, setOpened] = useState(false);
+    const [attempt, setAttempt] = useState({ key: 0, View: InitialView });
+    if (keepMounted && props.isOpen && !opened) setOpened(true);
+    if (!props.isOpen && !opened) return null;
+    const { View } = attempt;
+    return <ModalLoadBoundary key={attempt.key} isOpen={props.isOpen} onClose={props.onClose}
+      onRetry={() => setAttempt(previous => ({ key: previous.key + 1, View: lazy(load) }))}>
+      <Suspense fallback={props.isOpen ? <LoadingDialog onClose={props.onClose} /> : null}>
+        <View {...props} />
+      </Suspense>
+    </ModalLoadBoundary>;
   };
 }
 
 export const GoogleDriveModal = onDemand(async () => ({ default: (await import('./GoogleDriveModal')).GoogleDriveModal }));
 export const SightingSimulationModal = onDemand(async () => ({ default: (await import('./SightingSimulationModal')).SightingSimulationModal }));
-export const TriviaAndBirdGuideModal = onDemand(async () => ({ default: (await import('./TriviaAndBirdGuideModal')).TriviaAndBirdGuideModal }));
+export const TriviaAndBirdGuideModal = onDemand(async () => ({ default: (await import('./TriviaAndBirdGuideModal')).TriviaAndBirdGuideModal }), true);
