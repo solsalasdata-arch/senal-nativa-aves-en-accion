@@ -38,17 +38,27 @@ function onDemand<Props extends { isOpen: boolean; onClose: () => void }>(
   load: () => Promise<{ default: ComponentType<Props> }>,
   keepMounted = false
 ) {
-  const InitialView = lazy(load);
+  type AttemptProps = { viewProps: Props; onRetry: () => void };
+  const createView = () => lazy<ComponentType<AttemptProps>>(async () => {
+    try {
+      const { default: View } = await load();
+      return { default: ({ viewProps }) => <View {...viewProps} /> };
+    } catch {
+      return { default: ({ viewProps, onRetry }) => viewProps.isOpen
+        ? <LoadErrorDialog onClose={viewProps.onClose} onRetry={onRetry} /> : null };
+    }
+  });
+  const InitialView = createView();
   return function OnDemandView(props: Props) {
     const [opened, setOpened] = useState(false);
     const [attempt, setAttempt] = useState({ key: 0, View: InitialView });
     if (keepMounted && props.isOpen && !opened) setOpened(true);
     if (!props.isOpen && !opened) return null;
     const { View } = attempt;
-    return <ModalLoadBoundary key={attempt.key} isOpen={props.isOpen} onClose={props.onClose}
-      onRetry={() => setAttempt(previous => ({ key: previous.key + 1, View: lazy(load) }))}>
+    const retry = () => setAttempt(previous => ({ key: previous.key + 1, View: createView() }));
+    return <ModalLoadBoundary key={attempt.key} isOpen={props.isOpen} onClose={props.onClose} onRetry={retry}>
       <Suspense fallback={props.isOpen ? <LoadingDialog onClose={props.onClose} /> : null}>
-        <View {...props} />
+        <View viewProps={props} onRetry={retry} />
       </Suspense>
     </ModalLoadBoundary>;
   };

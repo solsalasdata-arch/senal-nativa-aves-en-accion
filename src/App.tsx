@@ -739,6 +739,7 @@ export default function App() {
 
         {/* MODAL DE AVES, SILUETA MISTERIOSA, BIOACÚSTICA Y DIARIO DE CAMPO (PASO 3) */}
         <TriviaAndBirdGuideModal
+          key={activeProfile.id}
           isOpen={showBirdsModal}
           onClose={() => setShowBirdsModal(false)}
           playerProfile={activeProfile}
