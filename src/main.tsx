@@ -15,24 +15,10 @@ const isAppRoute = entryUrl.pathname === '/app' || hasStationQr;
 document.body.classList.toggle('overflow-hidden', isAppRoute);
 document.body.classList.toggle('select-none', isAppRoute);
 
-// Clear any legacy cache that might hold stale Vite pre-bundled React chunks
-if ('caches' in window) {
-  caches.keys().then((keys) => {
-    keys.forEach((key) => {
-      if (key !== 'senal-nativa-pwa-v8') {
-        caches.delete(key);
-      }
-    });
-  });
-}
-
-if ('serviceWorker' in navigator) {
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/sw.js')
-      .then((reg) => {
-        reg.update();
-      })
+      .register('/sw.js', { updateViaCache: 'none' })
       .catch(() => {
         // Ignore service worker registration errors in restricted preview frames
       });
@@ -42,5 +28,4 @@ if ('serviceWorker' in navigator) {
 createRoot(document.getElementById('root')!).render(
   isAppRoute ? <App /> : <LandingPage />
 );
-
 

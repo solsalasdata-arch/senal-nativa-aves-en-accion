@@ -1,6 +1,49 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { identifyWithFallback, normalizeModelAnswer } from '../api/identify-bird.ts';
+import { Readable } from 'node:stream';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import handler, { identifyWithFallback, normalizeModelAnswer, parseImage } from '../api/identify-bird.ts';
+
+async function post(input: { body: unknown } | { chunks: Buffer[] }) {
+  const req = Object.assign(Readable.from('chunks' in input ? input.chunks : []), {
+    method: 'POST',
+    headers: { origin: 'https://app.example', host: 'app.example' },
+    ...('body' in input ? { body: input.body } : {})
+  });
+  let body: unknown;
+  const res = {
+    statusCode: 0,
+    setHeader() {},
+    end(text: string) { body = JSON.parse(text); }
+  };
+  await handler(req as unknown as IncomingMessage, res as unknown as ServerResponse);
+  return { status: res.statusCode, body };
+}
+
+test('rejects oversized bodies whether pre-parsed or streamed', async () => {
+  const body = { image: '', extra: 'a'.repeat(1_503_000) };
+  const raw = JSON.stringify(body);
+  for (const input of [{ body }, { body: raw }, { chunks: [Buffer.from(raw)] }]) {
+    assert.deepEqual(await post(input), { status: 413, body: { error: 'payload_too_large' } });
+  }
+});
+
+test('accepts JPEG, PNG and WebP signatures and rejects missing or mismatched images', async () => {
+  const headers = {
+    jpeg: Buffer.from([0xff, 0xd8, 0xff]),
+    png: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    webp: Buffer.from('RIFFxxxxWEBP')
+  };
+  for (const [format, bytes] of Object.entries(headers)) {
+    const data = bytes.toString('base64');
+    const mimeType = `image/${format}`;
+    assert.deepEqual(parseImage(`data:${mimeType};base64,${data}`), { mimeType, data });
+  }
+  for (const input of [{}, { image: `data:image/png;base64,${headers.jpeg.toString('base64')}` }]) {
+    assert.deepEqual(await post({ body: input }), { status: 415, body: { error: 'invalid_image' } });
+  }
+  assert.deepEqual(await post({ body: '{' }), { status: 400, body: { error: 'invalid_body' } });
+});
 
 test('accepts only an exact catalog number for catalog classifications', () => {
   assert.deepEqual(normalizeModelAnswer({ kind: 'catalog', catalogNumber: '001' }), {
@@ -45,4 +88,44 @@ test('does not retry permanent model errors', async () => {
     throw Object.assign(new Error('bad request'), { status: 400 });
   }));
   assert.deepEqual(calls, ['primary']);
+});
+
+test('does not make another provider call when the quota is exhausted', async () => {
+  const calls: string[] = [];
+  const error = Object.assign(new Error('quota exhausted'), { status: 429 });
+  await assert.rejects(identifyWithFallback(['primary', 'fallback'], async model => {
+    calls.push(model);
+    throw error;
+  }), error);
+  assert.deepEqual(calls, ['primary']);
+});
+
+test('shared quota denies identification or fails closed before contacting Gemini', async t => {
+  const env = {
+    GEMINI_API_KEY: 'test-only',
+    UPSTASH_REDIS_REST_URL: 'https://quota.example',
+    UPSTASH_REDIS_REST_TOKEN: 'test-only'
+  };
+  const saved = Object.entries(env).map(([key]) => [key, process.env[key]] as const);
+  t.after(() => {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  Object.assign(process.env, env);
+  let reply = Response.json({ result: 0 });
+  const fetch = t.mock.method(globalThis, 'fetch', async (input: string, init: RequestInit) => {
+    assert.equal(input, env.UPSTASH_REDIS_REST_URL);
+    const command = JSON.parse(String(init.body));
+    assert.equal(command[0], 'EVAL');
+    assert.deepEqual(command.slice(-3), ['60', '240', '60000']);
+    return reply;
+  });
+  const body = { image: 'data:image/jpeg;base64,/9j/' };
+  assert.deepEqual(await post({ body }), { status: 429, body: { error: 'rate_limited' } });
+  assert.equal(fetch.mock.callCount(), 1);
+  reply = new Response(null, { status: 503 });
+  assert.deepEqual(await post({ body }), { status: 503, body: { error: 'quota_unavailable' } });
+  assert.equal(fetch.mock.callCount(), 2);
 });

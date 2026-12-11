@@ -9,20 +9,14 @@ import {
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const SCOPES = [
-  'https://www.googleapis.com/auth/drive',
-  'https://www.googleapis.com/auth/drive.activity',
-  'https://www.googleapis.com/auth/drive.activity.readonly',
-  'https://www.googleapis.com/auth/drive.appdata',
-  'https://www.googleapis.com/auth/drive.apps.readonly',
-  'https://www.googleapis.com/auth/drive.file',
-  'https://www.googleapis.com/auth/drive.install',
-  'https://www.googleapis.com/auth/drive.meet.readonly',
-  'https://www.googleapis.com/auth/drive.metadata',
-  'https://www.googleapis.com/auth/drive.metadata.readonly',
-  'https://www.googleapis.com/auth/drive.photos.readonly',
-  'https://www.googleapis.com/auth/drive.readonly',
-  'https://www.googleapis.com/auth/drive.scripts'
+  'https://www.googleapis.com/auth/drive.file'
 ];
+
+const APP_TAG = 'senal-nativa';
+const BACKUP_PREFIX = 'Senal_Nativa_Perfil_';
+const FILE_FIELDS = 'id,name,mimeType,modifiedTime,size,webViewLink,appProperties,trashed';
+export const MAX_DRIVE_BACKUP_BYTES = 5 * 1024 * 1024;
+const BACKUP_TOO_LARGE = 'El respaldo supera el límite de 5 MB de Google Drive.';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -89,6 +83,28 @@ export interface DriveFileItem {
   modifiedTime?: string;
   size?: string;
   webViewLink?: string;
+  appProperties?: Record<string, string>;
+  trashed?: boolean;
+}
+
+export function isManagedDriveFile(file: DriveFileItem): boolean {
+  return !file.trashed && file.appProperties?.app === APP_TAG &&
+    ['application/json', 'text/plain'].includes(file.mimeType);
+}
+
+function isLegacyDriveBackup(file: DriveFileItem): boolean {
+  return !file.trashed && file.mimeType === 'application/json' &&
+    file.name.startsWith(BACKUP_PREFIX) && file.name.endsWith('.json');
+}
+
+export function buildDriveQuery(queryFilter = ''): string {
+  const escaped = queryFilter.trim().replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  return `trashed = false and (appProperties has { key='app' and value='${APP_TAG}' } or (mimeType = 'application/json' and name contains '${BACKUP_PREFIX}'))` +
+    (escaped ? ` and name contains '${escaped}'` : '');
+}
+
+export function checkDriveBackupSize(size: string | number | null | undefined): void {
+  if (size != null && Number(size) > MAX_DRIVE_BACKUP_BYTES) throw new Error(BACKUP_TOO_LARGE);
 }
 
 export async function listDriveFiles(queryFilter = ''): Promise<DriveFileItem[]> {
@@ -97,32 +113,25 @@ export async function listDriveFiles(queryFilter = ''): Promise<DriveFileItem[]>
     throw new Error('AUTH_REQUIRED');
   }
 
-  let q = 'trashed = false';
-  if (queryFilter.trim()) {
-    const escaped = queryFilter.trim().replace(/'/g, "\\'");
-    q += ` and name contains '${escaped}'`;
-  }
-
   const params = new URLSearchParams({
-    pageSize: '25',
-    fields: 'files(id, name, mimeType, modifiedTime, size, webViewLink)',
+    pageSize: '100',
+    fields: `nextPageToken,files(${FILE_FIELDS})`,
     orderBy: 'modifiedTime desc',
-    q
+    q: buildDriveQuery(queryFilter)
   });
-
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files?${params.toString()}`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-
-  if (res.status === 401 || res.status === 403) {
-    throw new Error('AUTH_REQUIRED');
-  }
-  if (!res.ok) {
-    throw new Error(`Error al listar archivos de Google Drive (${res.status})`);
-  }
-
-  const data = await res.json();
-  return data.files || [];
+  const files: DriveFileItem[] = [];
+  do {
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?${params}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (res.status === 401 || res.status === 403) throw new Error('AUTH_REQUIRED');
+    if (!res.ok) throw new Error(`Error al listar archivos de Google Drive (${res.status})`);
+    const data: { files?: DriveFileItem[]; nextPageToken?: string } = await res.json();
+    files.push(...(data.files || []).filter(file => isManagedDriveFile(file) || isLegacyDriveBackup(file)));
+    if (!data.nextPageToken) break;
+    params.set('pageToken', data.nextPageToken);
+  } while (true);
+  return files;
 }
 
 export async function createDriveFile(
@@ -138,8 +147,10 @@ export async function createDriveFile(
   const metadata = {
     name: fileName,
     mimeType,
+    appProperties: { app: APP_TAG },
     description: 'Exportado desde Señal Nativa: Aves en Acción - Parque Botánico Municipal Barón Carlos María Schuel'
   };
+  if (mimeType === 'application/json') checkDriveBackupSize(new Blob([content]).size);
 
   const boundary = '-------314159265358979323846';
   const delimiter = `\r\n--${boundary}\r\n`;
@@ -185,7 +196,8 @@ export async function updateDriveFileContent(
   if (!token) {
     throw new Error('AUTH_REQUIRED');
   }
-
+  await getAppFile(fileId, token);
+  if (mimeType === 'application/json') checkDriveBackupSize(new Blob([content]).size);
   const res = await fetch(
     `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media&fields=id,name,mimeType,modifiedTime,webViewLink`,
     {
@@ -208,13 +220,51 @@ export async function updateDriveFileContent(
   return await res.json();
 }
 
+async function getAppFile(fileId: string, token: string, allowLegacy = false): Promise<DriveFileItem> {
+  const metadata = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=${FILE_FIELDS}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (metadata.status === 401 || metadata.status === 403) throw new Error('AUTH_REQUIRED');
+  if (!metadata.ok) throw new Error('No se pudo verificar el archivo de Google Drive.');
+  const file: DriveFileItem = await metadata.json();
+  if (!isManagedDriveFile(file) && !(allowLegacy && isLegacyDriveBackup(file))) {
+    throw new Error('El archivo no pertenece a Señal Nativa.');
+  }
+  return file;
+}
+
+export async function readDriveBackup(response: Response): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let result = '';
+  try {
+    checkDriveBackupSize(response.headers.get('Content-Length'));
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return result + decoder.decode();
+      bytes += value.byteLength;
+      checkDriveBackupSize(bytes);
+      result += decoder.decode(value, { stream: true });
+    }
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function getDriveFileContent(fileId: string): Promise<string> {
   const token = await getAccessToken();
   if (!token) {
     throw new Error('AUTH_REQUIRED');
   }
-
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+  const file = await getAppFile(fileId, token, true);
+  if (file.mimeType !== 'application/json') throw new Error('El archivo no es un respaldo JSON.');
+  checkDriveBackupSize(file.size);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
     headers: { Authorization: `Bearer ${token}` }
   });
 
@@ -225,7 +275,7 @@ export async function getDriveFileContent(fileId: string): Promise<string> {
     throw new Error(`Error al descargar el archivo de Google Drive (${res.status})`);
   }
 
-  return await res.text();
+  return readDriveBackup(res);
 }
 
 export async function deleteDriveFile(fileId: string): Promise<void> {
@@ -233,8 +283,8 @@ export async function deleteDriveFile(fileId: string): Promise<void> {
   if (!token) {
     throw new Error('AUTH_REQUIRED');
   }
-
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
+  await getAppFile(fileId, token);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` }
   });

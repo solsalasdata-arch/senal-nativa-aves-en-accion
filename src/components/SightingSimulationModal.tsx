@@ -17,7 +17,7 @@ import {
   LoaderCircle
 } from 'lucide-react';
 import { soundManager } from '../utils/audio';
-import { requestMobileCameraStream, switchToOtherCamera, countVideoInputs } from '../utils/camera';
+import { requestMobileCameraStream, switchToOtherCamera, countVideoInputs, isMindARTargetAvailable } from '../utils/camera';
 import { CATALOG_BIRDS_DATA } from '../data/birdsData';
 import { CatalogBird, PlayerProfile } from '../types/game';
 import type { IdentifyBirdResult } from '../../api/identify-bird';
@@ -283,6 +283,9 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
           signal: controller.signal
         });
         if (res.ok) result = (await res.json()) as IdentifyBirdResult;
+        else if (res.status === 429) requestErrorDetail = 'Hay muchas consultas. Esperá un minuto y volvé a intentar.';
+        else if (res.status === 413) requestErrorDetail = 'La imagen es demasiado grande. Elegí una más pequeña.';
+        else if (res.status === 415) requestErrorDetail = 'El formato de la imagen no es válido. Usá JPEG, PNG o WebP.';
         else requestErrorDetail = res.status >= 500
           ? 'El servicio está ocupado. Esperá un momento y probá de nuevo.'
           : 'No se pudo procesar la imagen. Elegí otra foto o volvé a intentar.';
@@ -397,16 +400,10 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
       setArMode('checking');
       readinessTimeout = window.setTimeout(() => controller.abort(), 6000);
       // Only MindAR or the legacy Gemini camera can own getUserMedia, never both.
-      // HEAD check avoids starting MindAR until the image target file is available.
-      Promise.all(['/ar/targets.mind'].map(async (path) => {
-        try {
-          const response = await fetch(path, { method: 'HEAD', cache: 'no-store', signal: controller.signal });
-          return response.ok && !response.headers.get('content-type')?.includes('text/html');
-        } catch { return false; }
-      })).then((assetsReady) => {
+      isMindARTargetAvailable(controller.signal).then((assetsReady) => {
         window.clearTimeout(readinessTimeout);
         if (cancelled) return;
-        if (assetsReady.every(Boolean)) {
+        if (assetsReady) {
           clearScanTimer();
           stopCamera();
           setShowTutorial(false);

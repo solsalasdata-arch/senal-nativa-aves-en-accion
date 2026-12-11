@@ -1,5 +1,5 @@
 import type { PhotoRef, PlayerProfile } from '../types/game';
-import { createDefaultProfile } from './storage';
+import { createDefaultProfile, normalizeEquippedGear } from './storage';
 
 export type BackupPhoto = { ref: PhotoRef; dataUrl: string };
 export function buildBackup(profile: PlayerProfile, photos?: BackupPhoto[]) {
@@ -83,7 +83,8 @@ export function parseBackup(text: string): ParsedBackup {
           throw new Error('Las fotografías incluidas no coinciden con las referencias del perfil.');
       } else warnings.push('No incluye fotografías: solo se guardaron identificadores locales.');
     } else warnings.push('Respaldo antiguo: algunos campos se completaron con valores iniciales.');
-    return { ok: true, profile: { ...defaults, ...p, fieldJournal: p.fieldJournal || [] }, photos, warnings };
+    return { ok: true, profile: { ...defaults, ...p, fieldJournal: p.fieldJournal || [],
+      equippedGear: normalizeEquippedGear(p.equippedGear, defaults.equippedGear) }, photos, warnings };
   } catch (error) {
     return { ok: false, error: error instanceof SyntaxError ? 'JSON de respaldo corrupto.' : (error as Error).message };
   }

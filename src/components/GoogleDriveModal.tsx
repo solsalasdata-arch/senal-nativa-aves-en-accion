@@ -30,6 +30,7 @@ import {
   updateDriveFileContent,
   getDriveFileContent,
   deleteDriveFile,
+  isManagedDriveFile,
   DriveFileItem
 } from '../utils/googleDrive';
 import { PlayerProfile } from '../types/game';
@@ -220,7 +221,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
     const mimeType = format === 'json' ? 'application/json' : 'text/plain';
     const content = format === 'json' ? buildBackupJsonContent() : buildScientificReportText();
 
-    const existingFile = files.find((f) => f.name === fileName);
+    const existingFile = files.find((f) => f.name === fileName && f.mimeType === mimeType && isManagedDriveFile(f));
     if (existingFile) {
       // Mandatory confirmation before overwriting existing file in Google Drive
       setPendingConfirmation({
@@ -558,7 +559,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                               </a>
                             )}
 
-                            <button aria-label="Eliminar de Google Drive"
+                            {isManagedDriveFile(file) && <button aria-label="Eliminar de Google Drive"
                               onClick={() => {
                                 soundManager.playClick();
                                 setPendingConfirmation({ type: 'delete', file });
@@ -568,7 +569,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                               title="Eliminar de Google Drive"
                             >
                               <Trash2 className="w-3 h-3" />
-                            </button>
+                            </button>}
                           </div>
                         </div>
                       );
