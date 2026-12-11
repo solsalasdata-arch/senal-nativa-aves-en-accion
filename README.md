@@ -119,6 +119,11 @@ Consultá la [guía de QR de estaciones](docs/qr-estaciones.md) para regenerar
 e imprimir los carteles, configurar las URLs y conocer las reglas de XP,
 el flujo de enlaces, los límites de seguridad y el alcance offline.
 
+### Límites de identificación y respaldos
+
+- En Vercel, configurá `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` del mismo Redis para aplicar el cupo de identificación entre instancias (60 intentos de proveedor por IP y 240 totales por ventana de un minuto). Sin esas variables, el cupo es solo por instancia; si Redis está configurado y no está disponible, no se llama a Gemini. Configurá también cuotas y alertas en el proyecto de Gemini: el servicio es público y el control de origen no reemplaza una cuota del proveedor. No compartas el mismo Redis para las cuotas de producción y de pruebas.
+- Drive solo pide permiso para archivos de la app, no para todo Drive. Los JSON antiguos que sigan visibles se pueden importar, pero no borrar ni sobrescribir desde Señal Nativa. Si un respaldo anterior no aparece, descargalo desde Drive y elegilo en **Opciones → Respaldo y recuperación**. Los JSON de Drive admiten hasta 5 MiB y no incluyen fotos.
+
 ## 3. 🛠️ Tecnologías e Instalación Local
 
 ### Stack Tecnológico

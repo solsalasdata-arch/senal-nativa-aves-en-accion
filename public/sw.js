@@ -1,11 +1,14 @@
-const CACHE_NAME = 'senal-nativa-pwa-v9';
+importScripts('/pwa-shell.js');
+const CACHE_PREFIX = 'senal-nativa-pwa-';
+const CACHE_NAME = `${CACHE_PREFIX}v10-${self.PWA_SHELL.revision}`;
+const AR_SCRIPTS = new Set([
+  'https://aframe.io/releases/1.4.2/aframe.min.js',
+  'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js'
+]);
+const SHELL = ['/index.html', '/manifest.json', ...self.PWA_SHELL.assets];
 
 // Core static assets and 21 species photos + 21 real .mp3 calls to pre-cache for offline trail usage
 const PRECACHE_ASSETS = [
-  '/',
-  '/app',
-  '/index.html',
-  '/manifest.json',
   '/ar/targets.mind',
   '/favicon-64.png',
   '/pwa-192x192.png',
@@ -85,85 +88,74 @@ const PRECACHE_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        PRECACHE_ASSETS.map((url) =>
-          cache.add(url).catch(() => {
-            // Ignore individual asset failure during install
-          })
-        )
-      )
-    )
-  );
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(SHELL);
+    await Promise.allSettled(
+      [...PRECACHE_ASSETS, ...AR_SCRIPTS].map(url => cache.add(url))
+    );
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((oldKey) => caches.delete(oldKey))
-      )
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
+  const isARScript = AR_SCRIPTS.has(url.href);
+  if (!isARScript && url.origin !== self.location.origin) return;
 
-  // Never intercept Vite dev-server module requests or external Google APIs
-  // to prevent mismatched React chunks during hot/dev reloads
-  if (
-    url.pathname.startsWith('/node_modules/') ||
-    url.pathname.startsWith('/@') ||
-    url.pathname.startsWith('/src/') ||
-    url.searchParams.has('v') ||
-    url.searchParams.has('t') ||
-    url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('accounts.google.com')
-  ) {
-    return;
-  }
-
-  // Navigation requests: Network-first falling back to cached index.html
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
-          return response;
-        })
-        .catch(() =>
-          caches.match('/index.html').then((res) => res || caches.match('/'))
-        )
-    );
+    if (!['/', '/app', '/index.html'].includes(url.pathname)) return;
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok) return response;
+      } catch {}
+      const cache = await caches.open(CACHE_NAME);
+      return await cache.match('/index.html') || Response.error();
+    })());
     return;
   }
 
-  // Static production assets (/assets/*, images, fonts, manifest): Network-first with cache fallback
-  event.respondWith(
-    fetch(request)
-      .then((networkResponse) => {
-        if (
-          networkResponse &&
-          networkResponse.status === 200 &&
-          (networkResponse.type === 'basic' || networkResponse.type === 'cors')
-        ) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, responseClone);
-          });
+  if (!isARScript && !('/ar/targets.mind' === url.pathname || SHELL.includes(url.pathname) ||
+    url.pathname.startsWith('/assets/') || PRECACHE_ASSETS.includes(url.pathname))) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    const range = request.headers.get('Range');
+    if (cached) {
+      if (!range) return cached;
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!match || (!match[1] && !match[2])) return fetch(request);
+      const bytes = await cached.blob();
+      const start = match[1] ? Number(match[1]) : Math.max(0, bytes.size - Number(match[2]));
+      const end = match[1] && match[2] ? Math.min(Number(match[2]), bytes.size - 1) : bytes.size - 1;
+      if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${bytes.size}` } });
+      const body = bytes.slice(start, end + 1);
+      return new Response(body, {
+        status: 206,
+        headers: {
+          'Content-Type': bytes.type,
+          'Content-Range': `bytes ${start}-${end}/${bytes.size}`,
+          'Content-Length': String(body.size)
         }
-        return networkResponse;
-      })
-      .catch(() => caches.match(request))
-  );
+      });
+    }
+    const response = await fetch(request);
+    if (response.status === 200 && !response.headers.get('Content-Type')?.includes('text/html')) {
+      const copy = response.clone();
+      await cache.put(request, copy).catch(() => {});
+    }
+    return response;
+  })());
 });

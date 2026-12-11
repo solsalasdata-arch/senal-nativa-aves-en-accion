@@ -35,6 +35,33 @@ test('corrupt JSON recovery keeps a stable displayed profile that can commit pro
   assert.equal(loadProfilesList()[0].xp, 30);
   assert.ok([...fake.data.entries()].some(([key, value]) => key.startsWith('senial_nativa_profiles_corrupt_') && value === '{broken'));
 });
+test('a JSON array with no usable profile has stable recovery and preserves the raw array', () => {
+  const fake = storage();
+  const key = 'senial_nativa_profiles_list_v2';
+  fake.data.set(key, '[null]');
+  const [profile] = loadProfilesList();
+  assert.deepEqual(loadProfilesList(), [profile]);
+  assert.equal(commitProfile(profile.id, () => ({ updates: { xp: 30 } })).saved, true);
+  assert.equal(loadProfilesList()[0].xp, 30);
+  assert.ok([...fake.data].some(([key, value]) => key.startsWith('senial_nativa_profiles_corrupt_') && value === '[null]'));
+});
+
+test('valid and legacy profiles survive malformed neighbors, including when recovery cannot be written', () => {
+  const fake = storage();
+  const key = 'senial_nativa_profiles_list_v2';
+  const valid = { ...createDefaultProfile(), xp: 44 };
+  const legacy = { id: 'legacy', name: 'Explorador', xp: 12 };
+  const raw = JSON.stringify([null, valid, { id: 'bad', fieldJournal: [null] }, legacy]);
+  fake.data.set(key, raw);
+  fake.fail(true);
+  assert.deepEqual(loadProfilesList().map(p => [p.id, p.xp]), [[valid.id, 44], ['legacy', 12]]);
+  assert.equal(commitProfile(valid.id, () => ({ updates: { xp: 45 } })).saved, false);
+  assert.equal(fake.data.get(key), raw);
+  fake.fail(false);
+  assert.equal(commitProfile(valid.id, () => ({ updates: { xp: 45 } })).saved, true);
+  assert.deepEqual(loadProfilesList().map(p => [p.id, p.xp]), [[valid.id, 45], ['legacy', 12]]);
+  assert.ok([...fake.data].some(([key, value]) => key.startsWith('senial_nativa_profiles_corrupt_') && value === raw));
+});
 test('categories, legacy classification, filters, evidence and synthetic stations', () => {
   const entries = [entry('f'), entry('ai', 'ai-identification'), entry('m', 'mindar-signal'), entry('s', 'station-activity')];
   assert.deepEqual(entries.map(getEntryCategory), ['field', 'ai', 'mindar', 'station']);

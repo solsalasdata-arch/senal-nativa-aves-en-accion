@@ -92,8 +92,8 @@ body{position:relative}
 video{position:absolute!important;z-index:0!important;display:block!important;visibility:visible!important}
 a-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1!important;background:transparent!important}
 a-scene canvas,.a-canvas{background:transparent!important} .a-enter-vr,.a-enter-ar{display:none!important}</style>
-<script src="https://aframe.io/releases/1.4.2/aframe.min.js"><\/script>
-<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"><\/script>
+<script crossorigin="anonymous" src="https://aframe.io/releases/1.4.2/aframe.min.js"><\/script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"><\/script>
 <script>
 (function(){
  const devices=navigator.mediaDevices;

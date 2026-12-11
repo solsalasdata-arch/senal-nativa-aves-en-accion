@@ -1,3 +1,13 @@
+export async function isMindARTargetAvailable(signal: AbortSignal): Promise<boolean> {
+  try {
+    const response = await fetch('/ar/targets.mind', { signal });
+    void response.body?.cancel().catch(() => {});
+    return response.ok && !response.headers.get('Content-Type')?.includes('text/html');
+  } catch {
+    return false;
+  }
+}
+
 // Mobile Hardware Camera Switcher Helper (Android Chrome & iOS Safari)
 
 export async function requestMobileCameraStream(

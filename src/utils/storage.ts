@@ -85,7 +85,60 @@ export function createDefaultProfile(
   };
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isText = (value: unknown) => typeof value === 'string';
+const isCount = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+function isStoredProfile(value: unknown, defaults: PlayerProfile): value is Partial<PlayerProfile> & { id: string } {
+  if (!isRecord(value) || typeof value.id !== 'string' || !value.id.trim()) return false;
+  for (const [key, fallback] of Object.entries(defaults)) {
+    const stored = value[key];
+    if (stored === undefined) continue;
+    if (Array.isArray(fallback) ? !Array.isArray(stored) :
+      typeof fallback === 'number' ? !isCount(stored) : typeof stored !== typeof fallback) return false;
+  }
+  const list = (key: keyof PlayerProfile, valid: (item: unknown) => boolean) => {
+    const stored = value[key];
+    return stored === undefined || (Array.isArray(stored) && stored.every(valid));
+  };
+  for (const key of ['rewardLedger', 'unlockedRareBirds', 'unlockedSilhouettes', 'unlockedAcoustics',
+    'addedPackBirdIds', 'purchasedGear', 'equippedItems', 'unlockedSpecialEvents', 'registeredMigrantIds', 'unlockedPhotos'] as const) {
+    if (!list(key, isText)) return false;
+  }
+  return (value.favoriteBird === undefined || Object.hasOwn(COMPANION_BIRD_SCIENTIFIC_NAMES, String(value.favoriteBird))) &&
+    (value.equippedGear === undefined || (isRecord(value.equippedGear) && Object.values(value.equippedGear).every(isText))) &&
+    (value.birdPhotoStars === undefined || (isRecord(value.birdPhotoStars) && Object.values(value.birdPhotoStars).every(isCount))) &&
+    list('completedCheckpoints', isCount) &&
+    list('missions', item => isRecord(item) && isText(item.id) && isCount(item.progress) && isCount(item.target) && typeof item.completed === 'boolean') &&
+    list('fieldJournal', item => isRecord(item) && isText(item.id) &&
+      ['birdName', 'scientificName', 'trailName', 'notes', 'photoUrl', 'photoId', 'speciesId'].every(key => item[key] === undefined || isText(item[key])) &&
+      (item.timestamp === undefined || isCount(item.timestamp))) &&
+    list('mindarDiscoveries', item => isRecord(item) && isText(item.targetId) && isText(item.speciesId) &&
+      isText(item.profileId) && isCount(item.discoveredAt) && isCount(item.xpAwarded)) &&
+    list('photos', item => isRecord(item) && isText(item.id) && isText(item.profileId) && isText(item.mime) && isText(item.hash));
+}
+
+function readStoredProfiles(raw: string, defaults: PlayerProfile) {
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { return { profiles: [], corrupt: true }; }
+  if (!Array.isArray(parsed)) return { profiles: [], corrupt: true };
+  const profiles: (Partial<PlayerProfile> & { id: string })[] = [];
+  const ids = new Set<string>();
+  for (const value of parsed) {
+    if (!isStoredProfile(value, defaults) || ids.has(value.id)) continue;
+    ids.add(value.id);
+    profiles.push(value);
+  }
+  return { profiles, corrupt: profiles.length !== parsed.length };
+}
+
+function recoveryProfile(defaults: PlayerProfile): PlayerProfile {
+  return { ...defaults, id: 'prof_corrupt_recovery', createdAt: 0, lastPlayedAt: 0, fieldJournal: [] };
+}
+
 export function loadProfilesList(): PlayerProfile[] {
+  const defaults = createDefaultProfile();
   try {
     const raw = localStorage.getItem(STORAGE_KEY_PROFILES);
     if (!raw) {
@@ -95,21 +148,18 @@ export function loadProfilesList(): PlayerProfile[] {
       setActiveProfileId(defaultProf.id);
       return [defaultProf];
     }
-    let parsed;
-    try {
-      parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) throw new Error('Invalid profiles');
-    } catch {
-      preserveCorruptProfiles(raw);
-      return [{ ...createDefaultProfile(), id: 'prof_corrupt_recovery' }];
+    const { profiles, corrupt } = readStoredProfiles(raw, defaults);
+    if (corrupt) {
+      try { preserveCorruptProfiles(raw); } catch { /* Save will not overwrite without a recovery copy. */ }
+      if (profiles.length === 0) return [recoveryProfile(defaults)];
     }
-    if (!Array.isArray(parsed) || parsed.length === 0) {
+    if (profiles.length === 0) {
       const defaultProf = createDefaultProfile('Santi Guardián', 'avatar-santi', 'Benteveo');
       saveProfilesList([defaultProf]);
       setActiveProfileId(defaultProf.id);
       return [defaultProf];
     }
-    return parsed.map((p: Partial<PlayerProfile>) => {
+    return profiles.map(p => {
       const storedUnlocks = p.unlockedSilhouettes ?? [...MINDAR_INITIAL_UNLOCKS];
       const mindarUnlocks = (p.mindarDiscoveries || [])
         .filter(discovery => discovery.profileId === p.id)
@@ -125,8 +175,11 @@ export function loadProfilesList(): PlayerProfile[] {
         new Set(rawUnlocked.map(id => (id === '016-benteveo' ? '007-benteveo' : id)))
       );
       return {
-        ...createDefaultProfile(),
+        ...defaults,
         ...p,
+        createdAt: p.createdAt ?? p.lastPlayedAt ?? 0,
+        lastPlayedAt: p.lastPlayedAt ?? p.createdAt ?? 0,
+        equippedGear: { ...defaults.equippedGear, ...p.equippedGear },
         completedCheckpoints: p.completedCheckpoints || [],
         hasRouteCompleteSeal: p.hasRouteCompleteSeal ?? false,
         hasDetailObserverBadge: p.hasDetailObserverBadge ?? false,
@@ -146,19 +199,14 @@ export function loadProfilesList(): PlayerProfile[] {
       };
     });
   } catch {
-    const defaultProf = createDefaultProfile('Santi Guardián', 'avatar-santi', 'Benteveo');
-    return [defaultProf];
+    return [recoveryProfile(defaults)];
   }
 }
 
 export function saveProfilesList(profiles: PlayerProfile[]): boolean {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_PROFILES);
-    if (raw) {
-      let corrupt = false;
-      try { corrupt = !Array.isArray(JSON.parse(raw)); } catch { corrupt = true; }
-      if (corrupt) preserveCorruptProfiles(raw);
-    }
+    if (raw && readStoredProfiles(raw, createDefaultProfile()).corrupt) preserveCorruptProfiles(raw);
     localStorage.setItem(STORAGE_KEY_PROFILES, JSON.stringify(profiles));
     return true;
   } catch {

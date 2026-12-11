@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { createHash } from 'node:crypto';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
 
 // `npm run dev` has no Vercel runtime: serve the functions in /api from the dev server
@@ -24,9 +25,25 @@ function devApiFunctions(env: Record<string, string>): Plugin {
   };
 }
 
+function offlineShell(): Plugin {
+  return {
+    name: 'offline-shell',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const assets = Object.keys(bundle).filter(name => /\.(js|css)$/.test(name)).sort();
+      const revision = createHash('sha256').update(assets.join('\n')).digest('hex').slice(0, 16);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'pwa-shell.js',
+        source: `self.PWA_SHELL = ${JSON.stringify({ revision, assets: assets.map(name => `/${name}`) })};`
+      });
+    }
+  };
+}
+
 export default defineConfig(({mode}) => {
   return {
-    plugins: [react(), tailwindcss(), devApiFunctions(loadEnv(mode, process.cwd(), ''))],
+    plugins: [react(), tailwindcss(), devApiFunctions(loadEnv(mode, process.cwd(), '')), offlineShell()],
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
