@@ -90,11 +90,20 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isText = (value: unknown) => typeof value === 'string';
 const isCount = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
+export function normalizeEquippedGear(value: unknown, defaults: PlayerProfile['equippedGear']): PlayerProfile['equippedGear'] {
+  if (!isRecord(value)) return defaults;
+  return {
+    hat: typeof value.hat === 'string' ? value.hat : defaults.hat,
+    backpack: typeof value.backpack === 'string' ? value.backpack : defaults.backpack,
+    binoculars: typeof value.binoculars === 'string' ? value.binoculars : defaults.binoculars
+  };
+}
+
 function isStoredProfile(value: unknown, defaults: PlayerProfile): value is Partial<PlayerProfile> & { id: string } {
   if (!isRecord(value) || typeof value.id !== 'string' || !value.id.trim()) return false;
   for (const [key, fallback] of Object.entries(defaults)) {
     const stored = value[key];
-    if (stored === undefined) continue;
+    if (key === 'equippedGear' || stored === undefined) continue;
     if (Array.isArray(fallback) ? !Array.isArray(stored) :
       typeof fallback === 'number' ? !isCount(stored) : typeof stored !== typeof fallback) return false;
   }
@@ -107,7 +116,6 @@ function isStoredProfile(value: unknown, defaults: PlayerProfile): value is Part
     if (!list(key, isText)) return false;
   }
   return (value.favoriteBird === undefined || Object.hasOwn(COMPANION_BIRD_SCIENTIFIC_NAMES, String(value.favoriteBird))) &&
-    (value.equippedGear === undefined || (isRecord(value.equippedGear) && Object.values(value.equippedGear).every(isText))) &&
     (value.birdPhotoStars === undefined || (isRecord(value.birdPhotoStars) && Object.values(value.birdPhotoStars).every(isCount))) &&
     list('completedCheckpoints', isCount) &&
     list('missions', item => isRecord(item) && isText(item.id) && isCount(item.progress) && isCount(item.target) && typeof item.completed === 'boolean') &&
@@ -128,7 +136,7 @@ function readStoredProfiles(raw: string, defaults: PlayerProfile) {
   for (const value of parsed) {
     if (!isStoredProfile(value, defaults) || ids.has(value.id)) continue;
     ids.add(value.id);
-    profiles.push(value);
+    profiles.push({ ...value, equippedGear: normalizeEquippedGear(value.equippedGear, defaults.equippedGear) });
   }
   return { profiles, corrupt: profiles.length !== parsed.length };
 }
@@ -179,7 +187,6 @@ export function loadProfilesList(): PlayerProfile[] {
         ...p,
         createdAt: p.createdAt ?? p.lastPlayedAt ?? 0,
         lastPlayedAt: p.lastPlayedAt ?? p.createdAt ?? 0,
-        equippedGear: { ...defaults.equippedGear, ...p.equippedGear },
         completedCheckpoints: p.completedCheckpoints || [],
         hasRouteCompleteSeal: p.hasRouteCompleteSeal ?? false,
         hasDetailObserverBadge: p.hasDetailObserverBadge ?? false,

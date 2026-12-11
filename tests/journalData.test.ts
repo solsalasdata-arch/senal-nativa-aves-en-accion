@@ -62,6 +62,15 @@ test('valid and legacy profiles survive malformed neighbors, including when reco
   assert.deepEqual(loadProfilesList().map(p => [p.id, p.xp]), [[valid.id, 45], ['legacy', 12]]);
   assert.ok([...fake.data].some(([key, value]) => key.startsWith('senial_nativa_profiles_corrupt_') && value === raw));
 });
+
+test('already persisted profiles with null legacy gear still load and can save progress', () => {
+  const fake = storage();
+  const profile = createDefaultProfile();
+  fake.data.set('senial_nativa_profiles_list_v2', JSON.stringify([{ ...profile, xp: 40, equippedGear: null }]));
+  assert.deepEqual(loadProfilesList()[0], { ...profile, xp: 40 });
+  assert.equal(commitProfile(profile.id, () => ({ updates: { xp: 41 } })).saved, true);
+  assert.equal(loadProfilesList()[0].xp, 41);
+});
 test('categories, legacy classification, filters, evidence and synthetic stations', () => {
   const entries = [entry('f'), entry('ai', 'ai-identification'), entry('m', 'mindar-signal'), entry('s', 'station-activity')];
   assert.deepEqual(entries.map(getEntryCategory), ['field', 'ai', 'mindar', 'station']);

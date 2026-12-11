@@ -7,6 +7,7 @@ import { createDefaultProfile, loadProfilesList, saveProfilesList, setActiveProf
 import { CHECKPOINTS_DATA } from '../src/data/birdsData';
 import { buildStationToken } from '../src/utils/stationQr';
 import { SAVE_ERROR } from '../src/utils/profileActions';
+import { parseBackup } from '../src/utils/backup';
 import type { PlayerProfile } from '../src/types/game';
 
 const require = createRequire(import.meta.url);
@@ -99,6 +100,20 @@ test('restoring inline legacy photos migrates them without changing profile ID o
   assert.equal(app.current().photos?.[0].profileId, app.profiles[0].id);
   app.render();
   assert.equal(app.find('TriviaAndBirdGuideModal').playerProfile.photos?.length, 1);
+});
+
+test('restoring legacy gear with missing slots keeps the active profile and progress', async () => {
+  const app = harness();
+  const defaults = app.current().equippedGear;
+  for (const equippedGear of [null, { hat: 'visera-nueva', backpack: null }]) {
+    const parsed = parseBackup(JSON.stringify({ xp: 40, equippedGear }));
+    assert.ok(parsed.ok);
+    const result = await app.find('GoogleDriveModal').onRestoreProfileData(parsed.profile);
+    assert.equal(result.saved, true);
+    assert.equal(app.current().id, app.profiles[0].id);
+    assert.equal(app.current().xp, 40);
+    assert.deepEqual(app.current().equippedGear, { ...defaults, hat: equippedGear?.hat ?? defaults.hat });
+  }
 });
 
 test('App journal, trivia, quiz, unlocks and shop always use latest persisted progress', () => {
