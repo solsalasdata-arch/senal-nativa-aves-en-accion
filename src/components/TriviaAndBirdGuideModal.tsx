@@ -266,14 +266,18 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
   const [silhouetteResult, setSilhouetteResult] = useState<'correct' | 'wrong' | null>(null);
 
   // 4-Toques Scientific Field Journal Form
-  const [journalObservation, setJournalObservation] = useState<{ bird?: CatalogBird; chooseSpecies: boolean } | null>(null);
+  const [journalObservation, setJournalObservation] = useState<{
+    bird?: CatalogBird;
+    chooseSpecies: boolean;
+    selectedStratum?: 'Dosel' | 'Subdosel' | 'Sotobosque' | 'Zona Urbanizada' | 'En Vuelo';
+  } | null>(null);
   const journalModalBird = journalObservation?.bird;
+  const stratum = journalObservation?.selectedStratum ?? journalModalBird?.stratum ?? 'Subdosel';
   const [journalPhoto, setJournalPhoto] = useState<File | undefined>();
   const [savingJournal, setSavingJournal] = useState(false);
   const journalSaveLock = useRef(false);
   const [behavior, setBehavior] = useState<'Alimentándose' | 'Cantando' | 'En reposo' | 'En vuelo'>('Cantando');
   const [count, setCount] = useState<'1 individuo' | 'Pareja (2)' | 'Bandada (3 o más)'>('1 individuo');
-  const [stratum, setStratum] = useState<'Dosel' | 'Subdosel' | 'Sotobosque' | 'Zona urbanizada' | 'Zona Urbanizada' | 'En vuelo' | 'En Vuelo'>('Subdosel');
   const [weather, setWeather] = useState<'Soleado' | 'Nublado' | 'Llovizna de Yungas'>('Soleado');
   const [selectedTrailPoint, setSelectedTrailPoint] = useState<string>('1º Descanso "Mora Negra" (470 m)');
 
@@ -404,7 +408,6 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
     setJournalPhoto(undefined);
     soundManager.playClick();
     setJournalObservation({ bird, chooseSpecies: !bird });
-    if (bird) setStratum(bird.stratum);
     const completedIds = playerProfile.completedCheckpoints || [];
     if (completedIds.length > 0) {
       const lastId = completedIds[completedIds.length - 1];
@@ -1680,8 +1683,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     className="mt-1 min-h-11 w-full rounded-lg border border-slate-700 bg-surface-900 p-2 text-white"
                     onChange={event => {
                       const bird = allCatalogBirds.find(candidate => candidate.id === event.target.value);
-                      setJournalObservation({ ...journalObservation, bird });
-                      if (bird) setStratum(bird.stratum);
+                      setJournalObservation(current => current && { ...current, bird });
                     }}>
                     <option value="">{tx('Elegí una especie', 'Choose a species')}</option>
                     {allCatalogBirds.map(bird => <option key={bird.id} value={bird.id}>{bird.commonName}</option>)}
@@ -1789,7 +1791,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                       key={st}
                       onClick={() => {
                         soundManager.playClick();
-                        setStratum(st);
+                        setJournalObservation(current => current && { ...current, selectedStratum: st });
                       }}
                       className={`min-h-11 min-w-11 p-1.5 rounded-xl font-bold border transition-all text-center ${
                         stratum === st

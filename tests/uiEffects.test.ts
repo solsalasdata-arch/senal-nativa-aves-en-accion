@@ -546,6 +546,24 @@ test('registering from the journal requires choosing the observed species', asyn
   (species.props as SpeciesProps).onChange({ target: { value: bird.id } });
   await actionByText(guide.update(), 'Guardar observación')();
   assert.partialDeepStrictEqual(entries, [{ speciesId: bird.id, birdName: bird.commonName, stratum: bird.stratum }]);
+
+  (journal.props as RegisterProps).onRegister();
+  await actionByText(guide.update(), 'En Vuelo')();
+  const otherBird = CATALOG_BIRDS_DATA[1];
+  for (const chosen of [bird, otherBird]) {
+    const picker = find(guide.update(), node => node.type === 'select' && (node.props as SpeciesProps).id === 'observation-species');
+    assert.ok(picker);
+    (picker.props as SpeciesProps).onChange({ target: { value: chosen.id } });
+  }
+  await actionByText(guide.update(), 'Guardar observación')();
+  assert.partialDeepStrictEqual(entries.at(-1), { speciesId: otherBird.id, stratum: 'En Vuelo' });
+
+  (journal.props as RegisterProps).onRegister();
+  const freshPicker = find(guide.update(), node => node.type === 'select' && (node.props as SpeciesProps).id === 'observation-species');
+  assert.ok(freshPicker);
+  (freshPicker.props as SpeciesProps).onChange({ target: { value: bird.id } });
+  await actionByText(guide.update(), 'Guardar observación')();
+  assert.partialDeepStrictEqual(entries.at(-1), { speciesId: bird.id, stratum: bird.stratum });
 });
 
 test('Escape from an observation opened through a species sheet returns focus to the original card', async t => {

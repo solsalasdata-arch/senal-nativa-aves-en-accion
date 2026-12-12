@@ -6,7 +6,7 @@ import { isMindARTargetAvailable } from '../src/utils/camera';
 
 const origin = 'https://senal.test';
 const worker = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-const activeCache = 'senal-nativa-pwa-v12-release';
+const activeCache = 'senal-nativa-pwa-v13-release';
 const target = '/ar/targets.mind';
 
 function offlineWorker({
@@ -138,6 +138,19 @@ test('the compressed welcome artwork is available offline before downloading the
   const sw = offlineWorker({ online: true });
   await sw.lifetime('install');
   assert.ok(sw.installed.has(origin + '/assets/aistudio/bienvenida-parque.webp'));
+});
+
+test('all landing WebP images can be served offline from a fresh shell without the field package', async () => {
+  const sw = offlineWorker();
+  await sw.lifetime('install');
+  await sw.lifetime('activate');
+  const landing = readFileSync(new URL('../src/LandingPage.tsx', import.meta.url), 'utf8');
+  const assets = new Set(landing.match(/\/assets\/[^"\s]+\.webp/g));
+  assert.equal(assets.size, 5);
+  for (const path of assets) {
+    const response = await sw.fetch(new Request(origin + path));
+    assert.equal(await response?.text(), path);
+  }
 });
 
 test('a new shell revision deletes the old shell but keeps the field package available offline', async () => {

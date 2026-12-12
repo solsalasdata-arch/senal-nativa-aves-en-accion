@@ -1,6 +1,6 @@
 importScripts('/pwa-shell.js');
 const CACHE_PREFIX = 'senal-nativa-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v12-${self.PWA_SHELL.revision}`;
+const CACHE_NAME = `${CACHE_PREFIX}v13-${self.PWA_SHELL.revision}`;
 const FIELD_PACKAGE_CACHE = 'senal-nativa-field-pack-v1';
 const AR_VIEWER = '/ar/viewer.html';
 const AR_SCRIPTS = new Set([
@@ -8,7 +8,14 @@ const AR_SCRIPTS = new Set([
   'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js'
 ]);
 const CORE_MEDIA = ['/assets/aistudio/toucan_waving_cutout.png', '/assets/aistudio/bienvenida-parque.webp'];
-const SHELL = ['/index.html', '/manifest.json', AR_VIEWER, '/ar/targets.mind', ...CORE_MEDIA, ...self.PWA_SHELL.assets];
+const LANDING_MEDIA = [
+  '/assets/aistudio/portada-logo.webp',
+  '/assets/aves/portada-pava.webp',
+  '/assets/aves/portada-benteveo.webp',
+  '/assets/aves/portada-tangara.webp',
+  '/assets/aves/portada-urraca.webp',
+];
+const SHELL = ['/index.html', '/manifest.json', AR_VIEWER, '/ar/targets.mind', ...CORE_MEDIA, ...LANDING_MEDIA, ...self.PWA_SHELL.assets];
 const ICONS = [
   '/favicon-64.png',
   '/pwa-192x192.png',
