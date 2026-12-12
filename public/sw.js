@@ -1,6 +1,7 @@
 importScripts('/pwa-shell.js');
 const CACHE_PREFIX = 'senal-nativa-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}v12-${self.PWA_SHELL.revision}`;
+const FIELD_PACKAGE_CACHE = 'senal-nativa-field-pack-v1';
 const AR_VIEWER = '/ar/viewer.html';
 const AR_SCRIPTS = new Set([
   'https://aframe.io/releases/1.4.2/aframe.min.js',
@@ -114,11 +115,12 @@ self.addEventListener('message', event => {
     const report = status => port.postMessage({ status, completed, total });
     report('progress');
     try {
-      const cache = await caches.open(CACHE_NAME);
+      const cache = await caches.open(FIELD_PACKAGE_CACHE);
+      const shell = await caches.open(CACHE_NAME);
       for (const url of FIELD_PACKAGE) {
         if (!await cache.match(url)) {
           const request = new Request(new URL(url, self.location.origin), { signal: AbortSignal.timeout(30_000) });
-          const response = await fetch(request);
+          const response = await shell.match(request) || await fetch(request);
           if (response.status !== 200 || response.headers.get('content-type')?.includes('text/html')) throw new Error('Invalid field asset');
           await cache.put(request, response);
         }
@@ -174,6 +176,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     let cached = await cache.match(request);
+    if (!cached && FIELD_PACKAGE.includes(isARScript ? url.href : url.pathname)) {
+      cached = await caches.match(request, { cacheName: FIELD_PACKAGE_CACHE });
+    }
     const range = request.headers.get('Range');
     if (!cached && range && url.pathname.startsWith('/assets/aves/') && url.pathname.endsWith('.mp3')) {
       const fullRequest = new Request(url.href);

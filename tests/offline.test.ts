@@ -9,22 +9,30 @@ const worker = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
 const activeCache = 'senal-nativa-pwa-v12-release';
 const target = '/ar/targets.mind';
 
-function offlineWorker({ failAsset, online = false }: { failAsset?: string; online?: boolean } = {}) {
-  const installed = new Map<string, Response>();
+function offlineWorker({
+  failAsset, online = false, revision = 'release',
+  cacheStorage = new Map(['senal-nativa-pwa-v9', 'another-app-cache'].map(key => [key, new Map<string, Response>()]))
+}: { failAsset?: string; online?: boolean; revision?: string; cacheStorage?: Map<string, Map<string, Response>> } = {}) {
+  const currentCache = activeCache.replace(/release$/, revision);
+  const entries = (key: string) => {
+    if (!cacheStorage.has(key)) cacheStorage.set(key, new Map());
+    return cacheStorage.get(key)!;
+  };
+  const installed = entries(currentCache);
   const deleted: string[] = [];
   const listeners: Record<string, (event: any) => void> = {};
   const absolute = (url: string | Request) => new URL(typeof url === 'string' ? url : url.url, origin).href;
-  const cache = {
+  const cache = (files: Map<string, Response>) => ({
     async add(url: string) {
       if (url.endsWith('apple-touch-icon.png')) throw new Error('optional resource failed');
-      installed.set(absolute(url), new Response(url));
+      files.set(absolute(url), new Response(url));
     },
     async addAll(urls: string[]) {
-      for (const url of urls) await cache.add(url);
+      for (const url of urls) await this.add(url);
     },
-    async match(url: string | Request) { return installed.get(absolute(url))?.clone(); },
-    async put(url: Request, response: Response) { installed.set(absolute(url), response.clone()); }
-  };
+    async match(url: string | Request) { return files.get(absolute(url))?.clone(); },
+    async put(url: Request, response: Response) { files.set(absolute(url), response.clone()); }
+  });
   const self = {
     location: { origin },
     clients: { async claim() {} },
@@ -34,12 +42,13 @@ function offlineWorker({ failAsset, online = false }: { failAsset?: string; onli
     Request, Response, URL, AbortSignal, encodeURI, self,
     importScripts(url: string) {
       assert.equal(url, '/pwa-shell.js');
-      Object.assign(self, { PWA_SHELL: { revision: 'release', assets: ['/assets/index-sample.js', '/assets/index-sample.css'] } });
+      Object.assign(self, { PWA_SHELL: { revision, assets: ['/assets/index-sample.js', '/assets/index-sample.css'] } });
     },
     caches: {
-      async open(name: string) { assert.equal(name, activeCache); return cache; },
-      async keys() { return [activeCache, 'senal-nativa-pwa-v9', 'another-app-cache']; },
-      async delete(key: string) { deleted.push(key); }
+      async open(name: string) { return cache(entries(name)); },
+      async match(url: string | Request, { cacheName }: { cacheName: string }) { return cacheStorage.get(cacheName)?.get(absolute(url))?.clone(); },
+      async keys() { return [...cacheStorage.keys()]; },
+      async delete(key: string) { deleted.push(key); return cacheStorage.delete(key); }
     },
     async fetch(request: Request) {
       const path = decodeURI(new URL(request.url).pathname);
@@ -65,7 +74,7 @@ function offlineWorker({ failAsset, online = false }: { failAsset?: string; onli
     await done;
     return updates;
   }
-  return { installed, deleted, lifetime, fetch, download };
+  return { installed, deleted, lifetime, fetch, download, cacheStorage };
 }
 
 test('worker caches a complete shell, the AR assets and only deletes old app caches', async () => {
@@ -123,6 +132,23 @@ test('package failure is reported without claiming that the package is ready', a
   assert.equal(updates.at(-1)?.status, 'error');
   assert.ok(updates.at(-1)!.completed > 0 && updates.at(-1)!.completed < updates.at(-1)!.total);
   assert.ok(sw.installed.has(origin + '/assets/aistudio/toucan_waving_cutout.png'));
+});
+
+test('a new shell revision deletes the old shell but keeps the field package available offline', async () => {
+  const initial = offlineWorker({ online: true });
+  await initial.lifetime('install');
+  await initial.lifetime('activate');
+  assert.equal((await initial.download()).at(-1)?.status, 'complete');
+  const upgraded = offlineWorker({ revision: 'next-release', cacheStorage: initial.cacheStorage });
+  await upgraded.lifetime('install');
+  await upgraded.lifetime('activate');
+  assert.deepEqual(upgraded.deleted, [activeCache]);
+  assert.ok(upgraded.cacheStorage.has('another-app-cache'));
+  const photo = await upgraded.fetch(new Request(origin + '/assets/aves/1-Chingolo.jpg'));
+  assert.equal(await photo?.text(), '/assets/aves/1-Chingolo.jpg');
+  const audio = await upgraded.fetch(new Request(origin + '/assets/aves/1-Chingolo.mp3', { headers: { Range: 'bytes=0-2' } }));
+  assert.equal(audio?.status, 206);
+  assert.equal(await audio?.text(), '/as');
 });
 
 test('MindAR availability uses a cached GET and rejects HTML and unavailable targets', async t => {
