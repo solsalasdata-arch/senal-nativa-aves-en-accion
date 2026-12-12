@@ -6,6 +6,17 @@ import { DEFAULT_PUBLIC_APP_URL } from '../src/utils/stationQr';
 const canonical = new URL('/', DEFAULT_PUBLIC_APP_URL).href;
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
+test('Vercel declares safe security headers for the app and static assets', () => {
+  const { headers } = JSON.parse(read('vercel.json'));
+  const global = headers.find((rule: { source: string }) => rule.source === '/(.*)');
+  assert.ok(global);
+  assert.deepEqual(Object.fromEntries(global.headers.map(({ key, value }: {key: string; value: string}) => [key, value])), {
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
+  });
+});
+
 test('Spanish SEO metadata and WebApplication data share the public URL and an existing image', () => {
   const html = read('index.html');
   const meta = (attribute: 'name' | 'property', name: string) =>
