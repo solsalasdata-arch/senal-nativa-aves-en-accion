@@ -312,18 +312,18 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
   const unlockedEvents = activeProfile.unlockedSpecialEvents || [];
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('CUADRILLAS Y TEMPORADAS', 'SQUADS & SEASONS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="squads-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* TOP HEADER */}
         <div className="px-3.5 pt-3 pb-2.5 bg-surface-950 border-b border-teal-900/70 shrink-0">
-          <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('CUADRILLAS Y TEMPORADAS', 'SQUADS & SEASONS')} subtitle={tx('Cuadrillas Escolares, Aves Migrantes y Ranking Amigable', 'School Squads, Migrant Birds & Friendly Ranking')} icon={<Users aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+          <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="squads-title" title={tx('CUADRILLAS Y TEMPORADAS', 'SQUADS & SEASONS')} subtitle={tx('Cuadrillas Escolares, Aves Migrantes y Ranking Amigable', 'School Squads, Migrant Birds & Friendly Ranking')} icon={<Users aria-hidden="true" className="h-5 w-5" />} onClose={() => {
                 soundManager.playClick();
                 onClose();
               }} /></div>
 
           {/* 3 TABS: CUADRILLAS | TEMPORADAS Y EVENTOS | RANKING AMIGABLE */}
           <div className="grid grid-cols-3 gap-1 p-1 bg-surface-900 rounded-xl border border-teal-900 text-[11px] font-black">
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveTab('squads');
@@ -334,11 +334,11 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Users className="w-3.5 h-3.5 mb-0.5" />
+              <Users aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
               <span>{tx('Cuadrillas (5)', 'Squads (5)')}</span>
             </button>
 
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveTab('seasons');
@@ -349,11 +349,11 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Calendar className="w-3.5 h-3.5 mb-0.5" />
+              <Calendar aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
               <span>{tx('Temporadas', 'Seasons')}</span>
             </button>
 
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveTab('ranking');
@@ -364,7 +364,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Trophy className="w-3.5 h-3.5 mb-0.5" />
+              <Trophy aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
               <span>{tx('Ranking Amigable', 'Friendly Rank')}</span>
             </button>
           </div>
@@ -379,7 +379,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                 {squads.map((sq, idx) => (
-                  <button
+                  <button type="button"
                     key={sq.id}
                     onClick={() => {
                       soundManager.playClick();
@@ -395,14 +395,14 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                   </button>
                 ))}
               </div>
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   setShowCreateSquadForm(!showCreateSquadForm);
                 }}
                 className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-xl game-btn-orange text-white text-[11px] font-black shrink-0 flex items-center gap-1 shadow"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus aria-hidden="true" className="w-3.5 h-3.5" />
                 <span>Nueva</span>
               </button>
             </div>
@@ -422,7 +422,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                 />
                 <div className="flex gap-1.5 flex-wrap">
                   {['Exploradores Los Perales', 'Escuadra Yungas', 'Guardianes del Schuel'].map(preset => (
-                    <button
+                    <button type="button"
                       key={preset}
                       onClick={() => handleCreateSquad(preset)}
                       className="min-h-11 min-w-11 px-2 py-1 rounded-lg bg-teal-950 hover:bg-teal-900 text-teal-200 border border-teal-700 text-[11px] font-bold"
@@ -432,13 +432,13 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                   ))}
                 </div>
                 <div className="flex gap-2 pt-1">
-                  <button
+                  <button type="button"
                     onClick={() => setShowCreateSquadForm(false)}
                     className="min-h-11 min-w-11 flex-1 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-[11px] font-bold"
                   >
                     Cancelar
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => handleCreateSquad()}
                     className="min-h-11 min-w-11 flex-1 py-1.5 rounded-xl game-btn-mint text-emerald-950 text-[11px] font-black"
                   >
@@ -485,7 +485,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                   </div>
 
                   {sharedSightingsList.length >= currentSquad.goalTarget && !currentSquad.goalRewardClaimed && (
-                    <button
+                    <button type="button"
                       onClick={() => {
                         const result = onClaimSquadGoalReward(currentSquad.id);
                         if (result && (!result.saved || result.status === 'not-eligible')) return;
@@ -555,7 +555,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                             {allProfiles
                               .filter(p => !currentSquad.members.some(m => m.id === p.id))
                               .map(prof => (
-                                <button
+                                <button type="button"
                                   key={prof.id}
                                   onClick={() =>
                                     handleAddMemberToSquad({
@@ -570,7 +570,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                                   }
                                   className="min-h-11 min-w-11 px-2 py-1 rounded-lg bg-teal-900 hover:bg-teal-800 text-teal-100 border border-teal-500 text-[11px] font-bold flex items-center gap-1"
                                 >
-                                  <UserPlus className="w-3 h-3 text-amber-300" />
+                                  <UserPlus aria-hidden="true" className="w-3 h-3 text-amber-300" />
                                   <span>+ {prof.name}</span>
                                 </button>
                               ))}
@@ -601,7 +601,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                             <option value="Chinchero Chico">Chinchero</option>
                             <option value="Picaflor Cometa">Picaflor</option>
                           </select>
-                          <button
+                          <button type="button"
                             onClick={handleAddSchoolmateByName}
                             className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl game-btn-mint text-emerald-950 text-[11px] font-black shrink-0"
                           >
@@ -617,7 +617,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                 <div className="ui-card p-3 rounded-2xl bg-surface-950 border border-teal-900 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-black text-amber-300 uppercase flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
                       Lista Compartida de Avistamientos ({sharedSightingsList.length})
                     </span>
                   </div>
@@ -631,7 +631,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                         className="p-2 rounded-xl bg-surface-900 border border-teal-800/60 flex flex-col justify-between"
                       >
                         <div className="text-[11px] font-black text-white flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                          <CheckCircle2 aria-hidden="true" className="w-3 h-3 text-emerald-400 shrink-0" />
                           <span className="truncate">{item.species}</span>
                         </div>
                         <div className="text-[11px] text-teal-300 truncate mt-0.5">
@@ -717,11 +717,11 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                       <div className="shrink-0">
                         {isRegistered ? (
                           <span className="px-2 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-500/50 text-[11px] font-black flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
+                            <CheckCircle2 aria-hidden="true" className="w-3 h-3" />
                             <span>Registrada</span>
                           </span>
                         ) : (
-                          <button
+                          <button type="button"
                             onClick={() => {
                               const result = onRegisterMigrantBird(bird.id, 40);
                               if (!result || result.saved) soundManager.playSuccess();
@@ -782,18 +782,18 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                       </span>
 
                       {isUnlocked ? (
-                        <button
+                        <button type="button"
                           onClick={() => {
                             soundManager.playClick();
                             setInspectingEventCard(ev);
                           }}
                           className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black flex items-center gap-1 shadow cursor-pointer"
                         >
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye aria-hidden="true" className="w-3.5 h-3.5" />
                           <span>Ver Ficha Exclusiva</span>
                         </button>
                       ) : (
-                        <button
+                        <button type="button"
                           onClick={() => {
                             const result = onUnlockSpecialEvent(ev.id, ev.xpReward);
                             if (result && !result.saved) return;
@@ -845,7 +845,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
             {/* Friendly Ranking Rule Banner */}
             <div className="p-3 rounded-2xl bg-gradient-to-r from-teal-950 via-slate-950 to-emerald-950 border border-teal-500/70 space-y-1.5 text-white">
               <div className="flex items-center gap-1.5 text-xs font-black text-amber-300 uppercase">
-                <Award className="w-4 h-4 text-amber-400" />
+                <Award aria-hidden="true" className="w-4 h-4 text-amber-400" />
                 <span>Regla del Ranking Amigable · Barón Schuel</span>
               </div>
               <p className="text-[11px] text-teal-100 leading-relaxed">
@@ -974,11 +974,11 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                   {inspectingEventCard.eventTitle}
                 </h4>
               </div>
-              <button aria-label="Cerrar"
+              <button type="button" aria-label="Cerrar"
                 onClick={() => setInspectingEventCard(null)}
                 className="min-h-11 min-w-11 w-7 h-7 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X aria-hidden="true" className="w-4 h-4" />
               </button>
             </div>
 
@@ -1017,7 +1017,7 @@ export const SquadsAndSeasonsModal: React.FC<SquadsAndSeasonsModalProps> = ({
                 </p>
               </div>
 
-              <button
+              <button type="button"
                 onClick={() => setInspectingEventCard(null)}
                 className="min-h-11 min-w-11 w-full py-3 rounded-2xl game-btn-orange text-white text-xs font-black uppercase"
               >

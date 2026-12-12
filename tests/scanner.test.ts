@@ -20,6 +20,9 @@ const render = (player: PlayerProfile) => renderToStaticMarkup(React.createEleme
 test('empty scanner starts full-screen with named controls and a polite loading status', () => {
   const html = render(profile);
   for (const text of ['fixed inset-0', 'Salir del escáner', 'Escáner de señales', 'Descubrí aves del parque', 'aria-label="Ayuda"', 'aria-live="polite"', 'Preparando cámara…', 'Visor MindAR de aves']) assert.ok(html.includes(text), `missing: ${text}`);
+  assert.match(html, /role="dialog" aria-modal="true" aria-labelledby="mindar-scanner-title"/);
+  assert.match(html, /<h2 id="mindar-scanner-title"[^>]*>Escáner de señales<\/h2>/);
+  assert.match(html, /role="status" aria-live="polite"/);
   assert.match(html, /src="\/ar\/viewer\.html"/);
   for (const text of ['targetIndex: 0', 'targetIndex: 1', 'targetIndex: 2', 'targetIndex: 3']) assert.ok(viewer.includes(text), `missing: ${text}`);
   assert.doesNotMatch(html, /Registrar descubrimiento|Responder desafío|Ver mi diario/);

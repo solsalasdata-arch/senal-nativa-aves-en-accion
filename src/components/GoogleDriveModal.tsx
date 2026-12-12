@@ -287,10 +287,10 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
   };
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="GOOGLE DRIVE · NUBE CIENTÍFICA" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="drive-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
-        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title="GOOGLE DRIVE · NUBE CIENTÍFICA" subtitle="Sincronización de Diario de Campo y Archivos" icon={<Cloud aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="drive-title" title="GOOGLE DRIVE · NUBE CIENTÍFICA" subtitle="Sincronización de Diario de Campo y Archivos" icon={<Cloud aria-hidden="true" className="h-5 w-5" />} onClose={() => {
               soundManager.playClick();
               onClose();
             }} /></div>
@@ -298,38 +298,43 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
         {/* Body */}
         <div className="pb-safe min-h-0 p-3.5 space-y-3 flex-1 overflow-y-auto text-xs text-slate-200">
           {/* Status Alert */}
-          {statusMessage && (
-            <div
-              className={`p-2.5 rounded-xl border text-[11px] flex items-start gap-2 ${
-                statusMessage.type === 'success'
-                  ? 'bg-emerald-950/90 border-emerald-500 text-emerald-200'
-                  : statusMessage.type === 'error'
-                  ? 'bg-rose-950/90 border-rose-500 text-rose-200'
-                  : 'bg-teal-950/90 border-teal-500 text-teal-200'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <span className="flex-1 leading-snug">{statusMessage.text}</span>
-            </div>
-          )}
+          {(['status', 'alert'] as const).map(role => {
+            const message = (statusMessage?.type === 'error') === (role === 'alert') ? statusMessage : null;
+            return (
+              <div key={role} role={role} aria-atomic="true" className={message ? undefined : 'sr-only'}>
+                {message && (
+                  <div className={`p-2.5 rounded-xl border text-[11px] flex items-start gap-2 ${
+                    message.type === 'success'
+                      ? 'bg-emerald-950/90 border-emerald-500 text-emerald-200'
+                      : message.type === 'error'
+                      ? 'bg-rose-950/90 border-rose-500 text-rose-200'
+                      : 'bg-teal-950/90 border-teal-500 text-teal-200'
+                  }`}>
+                    <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span className="flex-1 leading-snug">{message.text}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
 
           {needsAuth ? (
             /* UNAUTHENTICATED VIEW WITH OFFICIAL GOOGLE SIGN-IN BUTTON */
             <div className="ui-card p-4 rounded-2xl bg-surface-950 border border-teal-800/60 text-center space-y-3">
               <div className="w-14 h-14 rounded-full bg-teal-900/50 border border-teal-400/50 mx-auto flex items-center justify-center text-teal-300">
-                <Cloud className="w-7 h-7" />
+                <Cloud aria-hidden="true" className="w-7 h-7" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-black text-white">
+                <h3 className="text-sm font-black text-white">
                   Conecta tu Google Drive
-                </h4>
+                </h3>
                 <p className="text-[11px] text-slate-300 leading-relaxed">
                   Guarda en la nube tu Diario de Campo Científico (4 Toques), exporta reportes de avistamientos del Parque Botánico Barón Schuel y administra tus archivos en Google Drive.
                 </p>
               </div>
 
               <div className="pt-1 flex justify-center">
-                <button
+                <button type="button"
                   onClick={handleLogin}
                   disabled={isLoggingIn}
                   className="min-h-11 min-w-11 gsi-material-button"
@@ -337,7 +342,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                   <div className="gsi-material-button-state"></div>
                   <div className="gsi-material-button-content-wrapper">
                     <div className="gsi-material-button-icon">
-                      <svg
+                      <svg aria-hidden="true"
                         version="1.1"
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 48 48"
@@ -397,12 +402,12 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     </div>
                   </div>
                 </div>
-                <button
+                <button type="button"
                   onClick={handleSignOut}
                   className="min-h-11 min-w-11 px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold flex items-center gap-1 border border-slate-700 shrink-0"
                   title="Cerrar sesión de Google"
                 >
-                  <LogOut className="w-3 h-3 text-rose-400" />
+                  <LogOut aria-hidden="true" className="w-3 h-3 text-rose-400" />
                   <span>Salir</span>
                 </button>
               </div>
@@ -411,7 +416,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
               <div className="p-3 rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-950 border border-teal-500/60 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-black text-amber-300 uppercase flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
                     Exportar Expedición ({activeProfile.name})
                   </span>
                   <span className="text-[11px] text-teal-200 font-bold">
@@ -420,21 +425,21 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <button
+                  <button type="button"
                     onClick={() => handleExportToDrive('txt')}
                     disabled={isProcessing}
                     className="min-h-11 min-w-11 p-2.5 rounded-xl game-btn-mint text-emerald-950 font-black text-[11px] flex flex-col items-center justify-center gap-1 shadow disabled:opacity-50"
                   >
-                    <FileText className="w-4 h-4" />
+                    <FileText aria-hidden="true" className="w-4 h-4" />
                     <span>Reporte Diario (.TXT)</span>
                   </button>
 
-                  <button
+                  <button type="button"
                     onClick={() => handleExportToDrive('json')}
                     disabled={isProcessing}
                     className="min-h-11 min-w-11 p-2.5 rounded-xl game-btn-orange text-white font-black text-[11px] flex flex-col items-center justify-center gap-1 shadow disabled:opacity-50"
                   >
-                    <Upload className="w-4 h-4" />
+                    <Upload aria-hidden="true" className="w-4 h-4" />
                     <span>Respaldo de progreso (.JSON) · sin fotos</span>
                   </button>
                 </div>
@@ -446,21 +451,22 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                   <span className="text-[11px] font-black text-teal-300 uppercase">
                     Tus Archivos en Google Drive
                   </span>
-                  <button aria-label="Actualizar lista"
+                  <button type="button" aria-label="Actualizar lista"
                     onClick={() => fetchFiles(searchQuery)}
                     disabled={isLoadingFiles}
                     className="min-h-11 min-w-11 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700"
                     title="Actualizar lista"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isLoadingFiles ? 'animate-spin' : ''}`} />
+                    <RefreshCw aria-hidden="true" className={`w-3.5 h-3.5 ${isLoadingFiles ? 'animate-spin' : ''}`} />
                   </button>
                 </div>
 
                 {/* Search Input */}
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search aria-hidden="true" className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
+                    aria-label="Buscar archivos en tu Drive"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Buscar archivos en tu Drive..."
@@ -471,7 +477,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                 {/* Files List */}
                 <div className="pb-safe min-h-0 space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
                   {isLoadingFiles ? (
-                    <div className="p-6 text-center text-slate-400 text-xs">
+                    <div role="status" className="p-6 text-center text-slate-400 text-xs">
                       Consultando archivos de Google Drive...
                     </div>
                   ) : files.length === 0 ? (
@@ -487,9 +493,9 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-1">
                             {isJson ? (
-                              <FileCode className="w-4 h-4 text-amber-400 shrink-0" />
+                              <FileCode aria-hidden="true" className="w-4 h-4 text-amber-400 shrink-0" />
                             ) : (
-                              <FileText className="w-4 h-4 text-teal-400 shrink-0" />
+                              <FileText aria-hidden="true" className="w-4 h-4 text-teal-400 shrink-0" />
                             )}
                             <div className="min-w-0 flex-1">
                               <div className="text-xs font-bold text-white truncate">
@@ -505,13 +511,13 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
                           <div className="flex items-center gap-1 shrink-0">
                             {isJson && (
-                              <button
+                              <button type="button"
                                 onClick={() => handleImportFromDrive(file)}
                                 disabled={isProcessing}
                                 className="min-h-11 min-w-11 px-2 py-1 rounded-lg bg-teal-900/80 hover:bg-teal-800 text-teal-200 text-[11px] font-bold border border-teal-600/50 flex items-center gap-1"
                                 title="Restaurar este respaldo en el perfil activo"
                               >
-                                <Download className="w-3 h-3" />
+                                <Download aria-hidden="true" className="w-3 h-3" />
                                 <span>Importar</span>
                               </button>
                             )}
@@ -521,14 +527,15 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                                 href={file.webViewLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700"
+                                className="grid min-h-11 min-w-11 place-items-center rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700"
+                                aria-label={`Abrir ${file.name} en Google Drive`}
                                 title="Abrir en Google Drive"
                               >
-                                <ExternalLink className="w-3 h-3" />
+                                <ExternalLink aria-hidden="true" className="w-3 h-3" />
                               </a>
                             )}
 
-                            {isManagedDriveFile(file) && <button aria-label="Eliminar de Google Drive"
+                            {isManagedDriveFile(file) && <button type="button" aria-label="Eliminar de Google Drive"
                               onClick={() => {
                                 soundManager.playClick();
                                 setPendingConfirmation({ type: 'delete', file });
@@ -537,7 +544,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                               className="min-h-11 min-w-11 p-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800/60"
                               title="Eliminar de Google Drive"
                             >
-                              <Trash2 className="w-3 h-3" />
+                              <Trash2 aria-hidden="true" className="w-3 h-3" />
                             </button>}
                           </div>
                         </div>
@@ -555,7 +562,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
           <div className="absolute inset-0 z-50 bg-black/90  flex items-center justify-center p-4 animate-fadeIn">
             <div ref={confirmationRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="drive-confirmation-title" className="w-full max-w-xs rounded-2xl bg-surface-900 border border-amber-400 p-4 space-y-3 text-center shadow-2xl">
               <div className="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-400 mx-auto flex items-center justify-center text-amber-300">
-                <AlertTriangle className="w-6 h-6" />
+                <AlertTriangle aria-hidden="true" className="w-6 h-6" />
               </div>
 
               <h4 id="drive-confirmation-title" className="text-sm font-black text-white uppercase">
@@ -581,7 +588,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
               </p>
 
               <div className="flex gap-2 pt-1">
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     setPendingConfirmation(null);
@@ -590,7 +597,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                 >
                   Cancelar
                 </button>
-                <button
+                <button type="button"
                   onClick={handleConfirmPendingAction}
                   className={`min-h-11 min-w-11 flex-1 py-2 rounded-xl font-black text-xs text-white ${
                     pendingConfirmation.type === 'delete'

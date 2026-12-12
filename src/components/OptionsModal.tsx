@@ -61,10 +61,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('OPCIONES DEL JUEGO', 'GAME OPTIONS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="options-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
-        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('OPCIONES DEL JUEGO', 'GAME OPTIONS')} subtitle={tx('Configuración, Idioma, Jugador y Reserva', 'Settings, Language, Player & Reserve')} icon={<Settings aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="options-title" title={tx('OPCIONES DEL JUEGO', 'GAME OPTIONS')} subtitle={tx('Configuración, Idioma, Jugador y Reserva', 'Settings, Language, Player & Reserve')} icon={<Settings aria-hidden="true" className="h-5 w-5" />} onClose={() => {
               soundManager.playClick();
               onClose();
             }} /></div>
@@ -76,13 +76,13 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
           <div className="ui-card bg-surface-950 rounded-2xl p-3 border border-amber-400/50 space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Globe className="w-4 h-4 text-amber-400" />
+                <Globe aria-hidden="true" className="w-4 h-4 text-amber-400" />
                 <span className="font-bold text-white">
                   {tx('Idioma de la Interfaz', 'Interface Language')}
                 </span>
               </div>
               <div className="flex gap-1 bg-surface-900 p-1 rounded-xl border border-teal-800">
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     setLang('es');
@@ -95,7 +95,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 >
                   Español (ES)
                 </button>
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     setLang('en');
@@ -121,7 +121,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
             </div>
 
             {/* Google Drive Sync */}
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 onClose();
@@ -129,7 +129,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
               }}
               className="min-h-11 min-w-11 w-full p-2.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 text-xs font-bold border border-emerald-500/60 flex items-center gap-2.5 transition-colors cursor-pointer"
             >
-              <Cloud className="w-4 h-4 text-emerald-300 shrink-0" />
+              <Cloud aria-hidden="true" className="w-4 h-4 text-emerald-300 shrink-0" />
               <div className="text-left flex-1">
                 <div>{tx('Sincronizar con Google Drive', 'Sync with Google Drive')}</div>
                 <div className="text-[11px] text-emerald-300 font-normal">
@@ -142,7 +142,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
             </button>
 
             {/* a) Cambiar de Jugador / Personaje */}
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 onClose();
@@ -150,7 +150,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
               }}
               className="min-h-11 min-w-11 w-full p-2.5 rounded-xl bg-teal-900/80 hover:bg-teal-800 text-teal-100 text-xs font-bold border border-teal-600/60 flex items-center gap-2.5 transition-colors cursor-pointer"
             >
-              <Users className="w-4 h-4 text-amber-400 shrink-0" />
+              <Users aria-hidden="true" className="w-4 h-4 text-amber-400 shrink-0" />
               <div className="text-left flex-1">
                 <div>{tx('Cambiar de Jugador / Personaje', 'Switch Player / Character')}</div>
                 <div className="text-[11px] text-teal-300 font-normal">
@@ -163,7 +163,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
             </button>
 
             {/* b) Cambiar Ave Compañera / Tomar Foto */}
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 onClose();
@@ -171,7 +171,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
               }}
               className="min-h-11 min-w-11 w-full p-2.5 rounded-xl bg-teal-900/80 hover:bg-teal-800 text-teal-100 text-xs font-bold border border-teal-600/60 flex items-center gap-2.5 transition-colors cursor-pointer"
             >
-              <Camera className="w-4 h-4 text-sky-400 shrink-0" />
+              <Camera aria-hidden="true" className="w-4 h-4 text-sky-400 shrink-0" />
               <div className="text-left flex-1">
                 <div>{tx('Cambiar Ave Compañera / Tomar Foto', 'Change Companion Bird / Take Photo')}</div>
                 <div className="text-[11px] text-teal-300 font-normal">
@@ -184,7 +184,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
             </button>
 
             {/* c) Volver a la Portada Principal */}
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 onClose();
@@ -192,7 +192,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
               }}
               className="min-h-11 min-w-11 w-full p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-2.5 transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4 text-rose-400 shrink-0" />
+              <LogOut aria-hidden="true" className="w-4 h-4 text-rose-400 shrink-0" />
               <div className="text-left flex-1">
                 <div>{tx('Volver a la Portada Principal', 'Return to Main Cover')}</div>
                 <div className="text-[11px] text-slate-400 font-normal">
@@ -214,13 +214,13 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {soundEnabled ? (
-                  <Volume2 className="w-4 h-4 text-emerald-400" />
+                  <Volume2 aria-hidden="true" className="w-4 h-4 text-emerald-400" />
                 ) : (
-                  <VolumeX className="w-4 h-4 text-slate-500" />
+                  <VolumeX aria-hidden="true" className="w-4 h-4 text-slate-500" />
                 )}
                 <span>{tx('Efectos de Sonido y Cantos', 'Sound Effects & Bird Calls')}</span>
               </div>
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   onToggleSound();
@@ -237,10 +237,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Trees className="w-4 h-4 text-teal-400" />
+                <Trees aria-hidden="true" className="w-4 h-4 text-teal-400" />
                 <span>{tx('Brisa de Selva Montana', 'Mountain Forest Breeze')}</span>
               </div>
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   onToggleBgm();
@@ -259,7 +259,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
           {/* SECCIÓN 3: INFORMACIÓN DE LA RESERVA */}
           <div className="ui-card bg-surface-950 rounded-2xl p-3 border border-teal-900/60 space-y-2">
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-300 uppercase">
-              <Info className="w-3.5 h-3.5" />
+              <Info aria-hidden="true" className="w-3.5 h-3.5" />
               <span>{tx('PARQUE BOTÁNICO MUNICIPAL', 'MUNICIPAL BOTANICAL PARK')}</span>
             </div>
             <p className="text-[11px] text-slate-300 leading-relaxed">
@@ -296,7 +296,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
           {/* Reiniciar perfil actual */}
           <div className="pt-1">
-            <button
+            <button type="button"
               onClick={() => {
                 if (
                   confirm(
@@ -314,7 +314,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
               }}
               className="min-h-11 min-w-11 w-full py-2.5 rounded-xl bg-rose-950/60 border border-rose-800/60 text-rose-300 hover:text-white hover:bg-rose-900/80 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw aria-hidden="true" className="w-3.5 h-3.5" />
               <span>{tx('Reiniciar Progreso de este Perfil', 'Reset Progress for This Profile')}</span>
             </button>
           </div>

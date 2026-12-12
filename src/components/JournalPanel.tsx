@@ -19,7 +19,7 @@ export function StoredPhoto({ photo }: { photo: PhotoRef }) {
       <p>{new Date(photo.createdAt).toLocaleString()}</p>
       {photo.kind === 'companion' && <p>Composición ilustrativa</p>}
     </figcaption>
-    <Button variant="ghost" className="text-xs" icon={<Download className="h-4 w-4" />} onClick={async () => {
+    <Button variant="ghost" className="text-xs" icon={<Download aria-hidden="true" className="h-4 w-4" />} onClick={async () => {
       try { await downloadPhoto(photo); setError(''); } catch { setError('No se pudo descargar la fotografía.'); }
     }}>Descargar</Button>
     {error && <p role="alert" className="text-xs text-rose-200">{error}</p>}
@@ -27,10 +27,10 @@ export function StoredPhoto({ photo }: { photo: PhotoRef }) {
 }
 
 const categories = {
-  field: { label: 'Observación', icon: <Bird className="h-3 w-3" />, tone: 'success' },
-  ai: { label: 'IA', icon: <Sparkles className="h-3 w-3" />, tone: 'warning' },
-  mindar: { label: 'MindAR', icon: <ScanLine className="h-3 w-3" />, tone: 'info' },
-  station: { label: 'Estación', icon: <MapPin className="h-3 w-3" />, tone: 'neutral' }
+  field: { label: 'Observación', icon: <Bird aria-hidden="true" className="h-3 w-3" />, tone: 'success' },
+  ai: { label: 'IA', icon: <Sparkles aria-hidden="true" className="h-3 w-3" />, tone: 'warning' },
+  mindar: { label: 'MindAR', icon: <ScanLine aria-hidden="true" className="h-3 w-3" />, tone: 'info' },
+  station: { label: 'Estación', icon: <MapPin aria-hidden="true" className="h-3 w-3" />, tone: 'neutral' }
 } as const;
 
 export function JournalCard({ entry, photos = [] }: { entry: JournalRecord; photos?: PhotoRef[] }) {
@@ -86,7 +86,7 @@ export function JournalPanel({ profile, onRegister, onOpenDrive, initialSection 
     {section === 'photos' ? <section className="space-y-3" aria-label="Mis fotos">
       <p className="text-xs text-ink-muted">Guardadas solo en este dispositivo</p>
       {profile.photos?.length ? <div className="grid grid-cols-2 gap-2">{profile.photos.map(photo => <Card key={photo.id} className="bg-surface-950"><StoredPhoto photo={photo} /></Card>)}</div>
-        : <EmptyState icon={<Camera className="h-6 w-6" />} title="Todavía no hay fotos guardadas" text="Adjuntá una foto a una observación o creá una composición con tu ave compañera." />}
+        : <EmptyState icon={<Camera aria-hidden="true" className="h-6 w-6" />} title="Todavía no hay fotos guardadas" text="Adjuntá una foto a una observación o creá una composición con tu ave compañera." />}
     </section> : <>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar registros">
         {filters.map(([value, label]) => <Button key={value} variant={filter === value ? 'secondary' : 'ghost'} className="text-xs" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</Button>)}

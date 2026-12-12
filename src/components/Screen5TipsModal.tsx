@@ -31,10 +31,10 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
   const questionsComplete = playerState.questionsAnswered >= 5;
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('CONSEJOS DE NIVEL', 'LEVEL UP TIPS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tips-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
-        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('CONSEJOS DE NIVEL', 'LEVEL UP TIPS')} subtitle={tx('Regla Oficial del Parque Botánico Schuel', 'Official Rule of Schuel Botanical Park')} icon={<HelpCircle aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="tips-title" title={tx('CONSEJOS DE NIVEL', 'LEVEL UP TIPS')} subtitle={tx('Regla Oficial del Parque Botánico Schuel', 'Official Rule of Schuel Botanical Park')} icon={<HelpCircle aria-hidden="true" className="h-5 w-5" />} onClose={() => {
               soundManager.playClick();
               onClose();
             }} /></div>
@@ -53,7 +53,7 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
           {/* Visual Indicator of current progress */}
           <div className="ui-card bg-surface-950 rounded-2xl p-3 border border-teal-800/60 space-y-2.5">
             <div className="text-[11px] font-bold text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
-              <Award className="w-4 h-4" />
+              <Award aria-hidden="true" className="w-4 h-4" />
               <span>
                 {tx(
                   'Progreso hacia la "Insignia de Observador en Ascenso"',
@@ -66,9 +66,9 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
             <div className="flex items-center justify-between p-2 rounded-xl bg-surface-900 border border-slate-800">
               <div className="flex items-center gap-2.5">
                 {sightingComplete ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                  <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-emerald-400 shrink-0" />
                 ) : (
-                  <CircleDashed className="w-5 h-5 text-amber-400  shrink-0" />
+                  <CircleDashed aria-hidden="true" className="w-5 h-5 text-amber-400  shrink-0" />
                 )}
                 <div>
                   <div className="text-xs font-bold text-white">
@@ -94,9 +94,9 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
             <div className="flex items-center justify-between p-2 rounded-xl bg-surface-900 border border-slate-800">
               <div className="flex items-center gap-2.5">
                 {questionsComplete ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                  <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-emerald-400 shrink-0" />
                 ) : (
-                  <CircleDashed className="w-5 h-5 text-teal-400 shrink-0" />
+                  <CircleDashed aria-hidden="true" className="w-5 h-5 text-teal-400 shrink-0" />
                 )}
                 <div>
                   <div className="text-xs font-bold text-white">
@@ -120,7 +120,7 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
           </div>
 
           {/* Botón naranja grande: "CONTINUAR CON LA AVENTURA" */}
-          <button
+          <button type="button"
             onClick={() => {
               soundManager.playClick();
               onClose();
@@ -132,7 +132,7 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
 
           {/* Accesos rápidos inferiores a "MAPAS" y "AVES" */}
           <div className="grid grid-cols-2 gap-2">
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 onClose();
@@ -140,11 +140,11 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
               }}
               className="min-h-11 min-w-11 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-200 text-xs font-bold border border-teal-700/50 flex items-center justify-center gap-1.5 transition-colors"
             >
-              <Map className="w-4 h-4 text-teal-400" />
+              <Map aria-hidden="true" className="w-4 h-4 text-teal-400" />
               <span>{tx('MAPAS', 'MAPS')}</span>
             </button>
 
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 onClose();
@@ -152,7 +152,7 @@ export const Screen5TipsModal: React.FC<Screen5TipsModalProps> = ({
               }}
               className="min-h-11 min-w-11 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 text-xs font-bold border border-amber-700/50 flex items-center justify-center gap-1.5 transition-colors"
             >
-              <Bird className="w-4 h-4 text-amber-400" />
+              <Bird aria-hidden="true" className="w-4 h-4 text-amber-400" />
               <span>{tx('AVES (TRIVIA)', 'BIRDS (TRIVIA)')}</span>
             </button>
           </div>

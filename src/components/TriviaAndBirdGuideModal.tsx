@@ -545,20 +545,20 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
   };
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('COLECCIÓN DE AVES · YUNGAS', 'BIRD COLLECTION · YUNGAS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="bird-guide-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div
         className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl"
       >
         {/* TOP HEADER */}
         <div className="bg-surface-950 px-3.5 pt-3 pb-2 border-b border-teal-800/60 shrink-0">
-          <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('COLECCIÓN DE AVES · YUNGAS', 'BIRD COLLECTION · YUNGAS')} subtitle={tx('Catálogo, cantos, diario y trivia', 'Catalog, songs, journal and trivia')} icon={<Bird aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+          <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="bird-guide-title" title={tx('COLECCIÓN DE AVES · YUNGAS', 'BIRD COLLECTION · YUNGAS')} subtitle={tx('Catálogo, cantos, diario y trivia', 'Catalog, songs, journal and trivia')} icon={<Bird aria-hidden="true" className="h-5 w-5" />} onClose={() => {
                 soundManager.playClick();
                 onClose();
               }} /></div>
 
           {/* 4 SEGMENTED NAVIGATION TABS */}
           <div className="grid grid-cols-4 gap-1 p-1 bg-surface-900 rounded-xl border border-teal-900/60 text-[11px] font-bold">
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveTab('catalog');
@@ -569,11 +569,11 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Bird className="w-3.5 h-3.5 mb-0.5" />
+              <Bird aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
               <span>{tx('Catálogo', 'Catalog')}</span>
             </button>
 
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveTab('audio');
@@ -584,11 +584,11 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Music className="w-3.5 h-3.5 mb-0.5" />
+              <Music aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
               <span>{tx('Cantos', 'Calls')}</span>
             </button>
 
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveTab('journal');
@@ -599,14 +599,14 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5 mb-0.5" />
+              <BookOpen aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
               <span>{tx('Diario', 'Journal')}</span>
               {playerProfile.hasDetailObserverBadge && (
                 <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-slate-900" />
               )}
             </button>
 
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveTab('trivia');
@@ -617,7 +617,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <HelpCircle className="w-3.5 h-3.5 mb-0.5" />
+              <HelpCircle aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
               <span>Trivia ({questionsAnsweredCount}/5)</span>
             </button>
           </div>
@@ -626,7 +626,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
         {journalSavedToast && (
           <div className="mx-3 mt-2 px-3 py-2 rounded-xl bg-emerald-950 border border-emerald-400 text-emerald-200 text-[11px] font-black flex items-center justify-between shadow-lg animate-fadeIn">
             <span role={journalSavedToast === SAVE_ERROR || journalSavedToast.startsWith('Seleccioná') ? 'alert' : 'status'}>{journalSavedToast === SAVE_ERROR || journalSavedToast.startsWith('Seleccioná') ? '' : '✓ '}{journalSavedToast}</span>
-            <Award className="w-4 h-4 text-amber-300 shrink-0" />
+            <Award aria-hidden="true" className="w-4 h-4 text-amber-300 shrink-0" />
           </div>
         )}
 
@@ -648,7 +648,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
               <div className="relative flex flex-col items-center justify-center py-1">
                 <div className="relative w-full aspect-square max-h-[340px] rounded-2xl bg-[#E8FAF6] border border-amber-300 shadow-2xl flex flex-col items-center justify-center overflow-hidden">
                   {/* Decorative Seal Watermark Ring */}
-                  <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full opacity-25 pointer-events-none">
+                  <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute inset-0 w-full h-full opacity-25 pointer-events-none">
                     <defs>
                       <path id="sealTopArc" d="M 24,100 A 76,76 0 1,1 176,100" />
                       <path id="sealBottomArc" d="M 176,100 A 76,76 0 1,1 24,100" />
@@ -675,7 +675,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   />
 
                   {/* Sound Quick Button */}
-                  <button aria-label="Escuchar Canto del Chinchero Chico"
+                  <button type="button" aria-label="Escuchar Canto del Chinchero Chico"
                     onClick={(e) => {
                       e.stopPropagation();
                       playSoundForBird(featuredChinchero);
@@ -683,7 +683,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     className="min-h-11 min-w-11 absolute bottom-2.5 right-2.5 z-20 w-9 h-9 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 border border-slate-900 flex items-center justify-center shadow-lg active:scale-95"
                     title="Escuchar Canto del Chinchero Chico"
                   >
-                    <Volume2 className="w-4 h-4" />
+                    <Volume2 aria-hidden="true" className="w-4 h-4" />
                   </button>
                 </div>
 
@@ -701,7 +701,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </div>
 
                 <div className="mt-2 flex items-center justify-center gap-2 w-full">
-                  <button
+                  <button type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       soundManager.playClick();
@@ -709,17 +709,17 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     }}
                     className="min-h-11 min-w-11 flex-1 py-1.5 px-3 rounded-xl game-btn-mint text-emerald-950 text-[11px] font-black flex items-center justify-center gap-1 shadow"
                   >
-                    <Eye className="w-3.5 h-3.5" />
+                    <Eye aria-hidden="true" className="w-3.5 h-3.5" />
                     <span>Abrir Ficha Técnica</span>
                   </button>
-                  <button
+                  <button type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleOpenJournalForm(featuredChinchero);
                     }}
                     className="min-h-11 min-w-11 flex-1 py-1.5 px-3 rounded-xl bg-surface-950 text-amber-300 border border-amber-400/60 hover:bg-surface-900 text-[11px] font-black flex items-center justify-center gap-1 shadow"
                   >
-                    <BookOpen className="w-3.5 h-3.5 text-amber-400" />
+                    <BookOpen aria-hidden="true" className="w-3.5 h-3.5 text-amber-400" />
                     <span>Diario (4 Toques)</span>
                   </button>
                 </div>
@@ -736,14 +736,14 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
             </div>
 
             {/* Quick Access to Bioacoustic Mode */}
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveTab('audio');
               }}
               className="min-h-11 min-w-11 w-full py-2.5 px-3 rounded-2xl game-btn-orange text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg tracking-wide uppercase"
             >
-              <Music className="w-4 h-4 text-amber-300" />
+              <Music aria-hidden="true" className="w-4 h-4 text-amber-300" />
               <span>Modo Escuchar el Canto (Sin Conexión)</span>
             </button>
 
@@ -760,7 +760,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
 
               {/* Toggle Filter Tabs */}
               <div className="flex gap-1 p-1 bg-surface-950 rounded-xl border border-teal-900 text-[11px] font-bold">
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     setCatalogFilter('all');
@@ -773,7 +773,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 >
                   {tx('Todas', 'All')} ({allCatalogBirds.length})
                 </button>
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     setCatalogFilter('silhouettes');
@@ -786,7 +786,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 >
                   {tx('Siluetas', 'Silhouettes')} ({allCatalogBirds.filter(b => !isBirdUnlocked(b.id)).length})
                 </button>
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     setCatalogFilter('illuminated');
@@ -927,7 +927,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
             <div className="ui-card rounded-2xl p-3 bg-surface-950 border border-teal-500/60 space-y-2 text-white">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black text-teal-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <Volume2 className="w-4 h-4 text-emerald-400" />
+                  <Volume2 aria-hidden="true" className="w-4 h-4 text-emerald-400" />
                   {tx('Bioacústica Yungas (21 Cantos MP3)', 'Yungas Bioacoustics (21 MP3 Calls)')}
                 </span>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500">
@@ -962,7 +962,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   const isSelected = audioTargetBird.id === bird.id;
                   const isUnlocked = isAcousticUnlocked(bird.id);
                   return (
-                    <button
+                    <button type="button"
                       key={bird.id}
                       onClick={() => handleStartAudioGame(bird)}
                       className={`min-h-11 min-w-11 px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border transition-all flex items-center gap-1.5 ${
@@ -971,7 +971,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                           : 'bg-surface-900 text-slate-300 border-slate-700 hover:border-teal-500'
                       }`}
                     >
-                      <Volume2 className="w-3.5 h-3.5 text-amber-300" />
+                      <Volume2 aria-hidden="true" className="w-3.5 h-3.5 text-amber-300" />
                       <span>#{bird.catalogNumber} {bird.commonName}</span>
                       {isUnlocked && <span className="text-emerald-300 text-[11px]">✓</span>}
                     </button>
@@ -1005,11 +1005,11 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   onEnded={() => setAudioIsPlaying(false)}
                   className="w-full h-8 rounded-lg"
                 />
-                <button
+                <button type="button"
                   onClick={() => playSoundForBird(audioTargetBird)}
                   className="min-h-11 min-w-11 w-full py-2.5 rounded-xl game-btn-mint text-emerald-950 font-black text-xs flex items-center justify-center gap-2 shadow"
                 >
-                  <Volume2 className="w-4 h-4" />
+                  <Volume2 aria-hidden="true" className="w-4 h-4" />
                   <span>{audioIsPlaying ? tx('Reproduciendo Canto MP3...', 'Playing MP3 Call...') : tx('Reproducir Canto MP3', 'Play MP3 Call')}</span>
                 </button>
               </div>
@@ -1029,7 +1029,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   }
 
                   return (
-                    <button
+                    <button type="button"
                       key={idx}
                       disabled={audioResult !== null}
                       onClick={() => handleAudioGuess(optName)}
@@ -1037,7 +1037,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     >
                       <span className="font-bold">{optName}</span>
                       {audioResult === 'correct' && optName === audioTargetBird.commonName && (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                        <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-emerald-400" />
                       )}
                     </button>
                   );
@@ -1048,7 +1048,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
               {audioResult === 'correct' && (
                 <div className="p-3 rounded-xl bg-emerald-950 border border-emerald-500 text-xs text-emerald-200 space-y-2 animate-fadeIn">
                   <div className="font-bold flex items-center gap-1.5 text-amber-300">
-                    <Sparkles className="w-4 h-4" />
+                    <Sparkles aria-hidden="true" className="w-4 h-4" />
                     ¡RECONOCIMIENTO EXITOSO! (+50 XP)
                   </div>
                   <div className="relative w-full min-h-[240px] rounded-xl overflow-hidden bg-[#E8FAF6] border border-amber-400 flex items-center justify-center shadow-lg">
@@ -1069,13 +1069,13 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
               {audioResult === 'wrong' && (
                 <div className="p-3 rounded-xl bg-amber-950 border border-amber-500 text-xs text-amber-200 space-y-1 animate-fadeIn">
                   <div className="font-bold flex items-center gap-1.5">
-                    <AlertCircle className="w-4 h-4" />
+                    <AlertCircle aria-hidden="true" className="w-4 h-4" />
                     ¡Escucha con atención el ritmo!
                   </div>
                   <p className="text-[11px]">
                     El Benteveo tiene un llamado trisilábico muy agudo, el Chinchero un trino rápido, el Urutaú un lamento descendente y el Hornero un dúo repiqueteado.
                   </p>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       setAudioGuess(null);
                       setAudioResult(null);
@@ -1122,7 +1122,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
             {triviaFinished ? (
               <div className="ui-card bg-surface-950 rounded-2xl p-5 border border-teal-700 text-center space-y-3">
                 <div className="w-16 h-16 rounded-full bg-amber-400 mx-auto flex items-center justify-center text-slate-950 shadow-lg">
-                  <Award className="w-9 h-9" />
+                  <Award aria-hidden="true" className="w-9 h-9" />
                 </div>
                 <h4 className="text-lg font-bold text-white">¡Cuestionario Completado!</h4>
                 <p className="text-xs text-teal-200">
@@ -1137,13 +1137,13 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   </div>
                 )}
                 <div className="pt-2 flex gap-2">
-                  <button
+                  <button type="button"
                     onClick={handleResetTrivia}
                     className="min-h-11 min-w-11 flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700"
                   >
                     Repasar Trivia
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -1180,7 +1180,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     }
 
                     return (
-                      <button
+                      <button type="button"
                         key={idx}
                         disabled={isAnswerSubmitted}
                         onClick={() => handleSelectOption(idx)}
@@ -1206,12 +1206,12 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     <div className="flex items-center gap-1.5 font-bold">
                       {selectedOption === currentQ.correctIndex ? (
                         <>
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-emerald-400" />
                           <span>¡EXCELENTE! RESPUESTA CORRECTA</span>
                         </>
                       ) : (
                         <>
-                          <AlertCircle className="w-4 h-4 text-amber-400" />
+                          <AlertCircle aria-hidden="true" className="w-4 h-4 text-amber-400" />
                           <span>REPASO BIOLÓGICO:</span>
                         </>
                       )}
@@ -1222,7 +1222,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
 
                 <div className="pt-2">
                   {!isAnswerSubmitted ? (
-                    <button
+                    <button type="button"
                       disabled={selectedOption === null}
                       onClick={handleSubmitTrivia}
                       className={`min-h-11 min-w-11 w-full py-3 rounded-xl font-bold text-xs tracking-wide transition-all ${
@@ -1234,7 +1234,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                       CONFIRMAR RESPUESTA
                     </button>
                   ) : (
-                    <button
+                    <button type="button"
                       onClick={handleNextTriviaQuestion}
                       className="min-h-11 min-w-11 w-full py-3 rounded-xl game-btn-mint text-emerald-950 font-bold text-xs flex items-center justify-center gap-1.5"
                     >
@@ -1243,7 +1243,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                           ? tx('SIGUIENTE PREGUNTA', 'NEXT QUESTION')
                           : tx('VER RESULTADOS FINALES', 'VIEW FINAL RESULTS')}
                       </span>
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight aria-hidden="true" className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -1271,14 +1271,14 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   </p>
                 </div>
               </div>
-              <button aria-label="Cerrar"
+              <button type="button" aria-label="Cerrar"
                 onClick={() => {
                   soundManager.playClick();
                   setSilhouetteGameBird(null);
                 }}
                 className="min-h-11 min-w-11 w-7 h-7 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X aria-hidden="true" className="w-4 h-4" />
               </button>
             </div>
 
@@ -1320,7 +1320,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 onClick={() => playSoundForBird(silhouetteGameBird)}
                 className="min-h-11 min-w-11 w-full py-3 px-3.5 rounded-2xl game-btn-orange text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg border border-amber-300 active:scale-98 transition-all cursor-pointer"
               >
-                <Volume2 className="w-4 h-4 text-amber-200 shrink-0" />
+                <Volume2 aria-hidden="true" className="w-4 h-4 text-amber-200 shrink-0" />
                 <span>
                   {audioIsPlaying
                     ? tx('🔊 Reproduciendo canto de esta especie...', '🔊 Playing this species call...')
@@ -1333,7 +1333,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 <div className="flex items-center justify-between text-[11px] font-black text-teal-300">
                   <span>{tx('Pistas Reveladas:', 'Clues Revealed:')} {hintsRevealed}/4</span>
                   {hintsRevealed < 4 && silhouetteResult === null && (
-                    <button
+                    <button type="button"
                       onClick={() => {
                         soundManager.playClick();
                         setHintsRevealed(prev => Math.min(4, prev + 1));
@@ -1391,13 +1391,13 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     {tx('Selecciona el nombre correcto entre las 4 opciones:', 'Select the correct species name from the 4 options:')}
                   </span>
                   {getSilhouetteOptions(silhouetteGameBird).map((optName, idx) => (
-                    <button
+                    <button type="button"
                       key={idx}
                       onClick={() => handleGuessSilhouette(optName)}
                       className="min-h-11 min-w-11 w-full p-2.5 rounded-xl bg-surface-900 hover:bg-slate-800 text-left text-xs font-black text-white border border-slate-700 hover:border-teal-400 transition-all flex items-center justify-between"
                     >
                       <span>{optName}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-teal-400" />
+                      <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 text-teal-400" />
                     </button>
                   ))}
                 </div>
@@ -1415,7 +1415,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     {tx('y esta especie ya brilla en tu catálogo.', 'and this species now shines in your catalog.')}
                   </p>
                   <div className="flex gap-2 pt-1">
-                    <button
+                    <button type="button"
                       onClick={() => {
                         setSilhouetteGameBird(null);
                         setInspectingBird(silhouetteGameBird);
@@ -1424,7 +1424,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     >
                       {tx('Ver Ficha Técnica', 'View Technical Sheet')}
                     </button>
-                    <button
+                    <button type="button"
                       onClick={() => setSilhouetteGameBird(null)}
                       className="min-h-11 min-w-11 flex-1 py-2 rounded-xl game-btn-orange text-white font-bold text-xs"
                     >
@@ -1456,7 +1456,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     </div>
                   </div>
 
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       setSilhouetteResult(null);
@@ -1464,7 +1464,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     }}
                     className="min-h-11 min-w-11 w-full py-2.5 rounded-xl game-btn-mint text-emerald-950 font-black text-xs shadow flex items-center justify-center gap-1.5"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <RotateCcw aria-hidden="true" className="w-3.5 h-3.5" />
                     <span>{tx('Volver a intentar (Habilita pista extra)', 'Try again (Unlocks extra clue)')}</span>
                   </button>
                 </div>
@@ -1490,14 +1490,14 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   {localizedInspBird.scientificName}
                 </p>
               </div>
-              <button aria-label="Cerrar"
+              <button type="button" aria-label="Cerrar"
                 onClick={() => {
                   soundManager.playClick();
                   setInspectingBird(null);
                 }}
                 className="min-h-11 min-w-11 w-7 h-7 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X aria-hidden="true" className="w-4 h-4" />
               </button>
             </div>
 
@@ -1532,7 +1532,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
 
                 {/* Best Foto Perfecta Rating Badge */}
                 <div className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-surface-950 border border-amber-400/60 text-[11px] font-bold text-amber-300">
-                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                  <Star aria-hidden="true" className="w-3 h-3 fill-amber-400 text-amber-400" />
                   <span>
                     {tx('Mejor Foto Perfecta:', 'Best Perfect Photo:')} {'★'.repeat(playerProfile.birdPhotoStars?.[localizedInspBird.id] || 3)}
                   </span>
@@ -1590,17 +1590,17 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 <div className="pt-1.5 border-t border-slate-800 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-black text-amber-300 text-[11px] flex items-center gap-1">
-                      <Music className="w-3 h-3" />
+                      <Music aria-hidden="true" className="w-3 h-3" />
                       <span>
                         {localizedInspBird.audioUrl ? tx('CANTO REAL (.MP3) Y ONDA SONORA', 'REAL CALL (.MP3) & SOUND WAVE') : tx('CANTO SINTETIZADO', 'SYNTHESIZED CALL')}{' '}
                         {isAcousticUnlocked(localizedInspBird.id) ? tx('(DESBLOQUEADA ✓)', '(UNLOCKED ✓)') : ''}:
                       </span>
                     </span>
-                    <button
+                    <button type="button"
                       onClick={() => playSoundForBird(inspectingBird)}
                       className="min-h-11 min-w-11 px-2.5 py-0.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-[11px] font-black flex items-center gap-1 shadow"
                     >
-                      <Play className="w-2.5 h-2.5" />
+                      <Play aria-hidden="true" className="w-2.5 h-2.5" />
                       <span>{audioIsPlaying ? tx('Sonando...', 'Playing...') : tx('Escuchar canto', 'Play call')}</span>
                     </button>
                   </div>
@@ -1640,14 +1640,14 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
               </div>
 
               {/* Button: REGISTRAR EN DIARIO DE CAMPO (4 TOQUES) */}
-              <button
+              <button type="button"
                 onClick={() => {
                   setInspectingBird(null);
                   handleOpenJournalForm(inspectingBird);
                 }}
                 className="min-h-11 min-w-11 w-full py-3.5 rounded-2xl game-btn-orange text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg"
               >
-                <BookOpen className="w-4 h-4 text-amber-300" />
+                <BookOpen aria-hidden="true" className="w-4 h-4 text-amber-300" />
                 <span>{tx('Registrar en Diario de Campo (4 Toques)', 'Log in Field Journal (4 Taps)')}</span>
               </button>
             </div>
@@ -1669,14 +1669,14 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   {journalModalBird.commonName}
                 </p>
               </div>
-              <button aria-label="Cerrar"
+              <button type="button" aria-label="Cerrar"
                 onClick={() => {
                   soundManager.playClick();
                   setJournalModalBird(null);
                 }}
                 className="min-h-11 min-w-11 w-7 h-7 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X aria-hidden="true" className="w-4 h-4" />
               </button>
             </div>
 
@@ -1685,11 +1685,11 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
               <div className="p-2.5 rounded-xl bg-surface-950 border border-teal-900 text-[11px] space-y-1">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="flex items-center gap-1 font-bold">
-                    <Calendar className="w-3 h-3 text-teal-400" />
+                    <Calendar aria-hidden="true" className="w-3 h-3 text-teal-400" />
                     {new Date().toLocaleDateString()}
                   </span>
                   <span className="flex items-center gap-1 font-bold">
-                    <Clock className="w-3 h-3 text-teal-400" />
+                    <Clock aria-hidden="true" className="w-3 h-3 text-teal-400" />
                     {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
@@ -1718,7 +1718,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </span>
                 <div className="grid grid-cols-2 gap-1.5 text-xs">
                   {(['Alimentándose', 'Cantando', 'En reposo', 'En vuelo'] as const).map((b) => (
-                    <button
+                    <button type="button"
                       key={b}
                       onClick={() => {
                         soundManager.playClick();
@@ -1749,7 +1749,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </span>
                 <div className="grid grid-cols-3 gap-1.5 text-[11px]">
                   {(['1 individuo', 'Pareja (2)', 'Bandada (3 o más)'] as const).map((c) => (
-                    <button
+                    <button type="button"
                       key={c}
                       onClick={() => {
                         soundManager.playClick();
@@ -1778,7 +1778,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </span>
                 <div className="grid grid-cols-3 gap-1 text-[11px]">
                   {(['Dosel', 'Subdosel', 'Sotobosque', 'Zona Urbanizada', 'En Vuelo'] as const).map((st) => (
-                    <button
+                    <button type="button"
                       key={st}
                       onClick={() => {
                         soundManager.playClick();
@@ -1811,7 +1811,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </span>
                 <div className="grid grid-cols-3 gap-1.5 text-[11px]">
                   {(['Soleado', 'Nublado', 'Llovizna de Yungas'] as const).map((w) => (
-                    <button
+                    <button type="button"
                       key={w}
                       onClick={() => {
                         soundManager.playClick();
@@ -1843,15 +1843,15 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                     setJournalPhoto(file);
                   }} className="block w-full min-h-11" />
               </label>
-              {journalPhoto && <button className="min-h-11 text-xs underline" disabled={savingJournal} onClick={() => setJournalPhoto(undefined)}>{tx('Quitar foto', 'Remove photo')}: {journalPhoto.name}</button>}
+              {journalPhoto && <button type="button" className="min-h-11 text-xs underline" disabled={savingJournal} onClick={() => setJournalPhoto(undefined)}>{tx('Quitar foto', 'Remove photo')}: {journalPhoto.name}</button>}
               <p className="text-xs text-amber-200">{tx('+30 XP solo por la primera observación de cada especie. Las siguientes se guardan sin XP. La foto es evidencia declarada por el usuario.', '+30 XP only for the first observation of each species. Later observations are saved without XP. Photo evidence is user-declared.')}</p>
               <div className="pt-1">
-                <button
+                <button type="button"
                   onClick={handleSaveJournalEntry}
                   disabled={savingJournal}
                   className="min-h-11 min-w-11 w-full py-3.5 rounded-2xl game-btn-orange text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl"
                 >
-                  <Check className="w-4 h-4 text-amber-300" />
+                  <Check aria-hidden="true" className="w-4 h-4 text-amber-300" />
                   <span>{savingJournal ? tx('Guardando…', 'Saving…') : tx('Guardar observación', 'Save observation')}</span>
                 </button>
               </div>

@@ -22,6 +22,7 @@ const render = (overrides: Partial<typeof props> = {}) => renderToStaticMarkup(R
 
 test('hub exposes four named navigation actions, profile stats and mission progress', () => {
   const html = render();
+  assert.match(html, /<main[^>]+id="contenido-principal"[^>]+tabindex="-1"/);
   for (const text of ['Navegación principal', 'Explorar', 'Escanear', 'Mis aves', 'Mi progreso', 'Más opciones', 'Escuchar al tucán', 'Objetivo de hoy', 'Ver misiones']) assert.ok(html.includes(text));
   assert.match(html, /0 XP/);
   assert.doesNotMatch(html, /animate-(float|pulse)/);

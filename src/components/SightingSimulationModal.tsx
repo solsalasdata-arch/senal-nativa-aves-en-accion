@@ -469,7 +469,8 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
 
   if (!isOpen) return null;
   if (arMode === 'checking') return (
-    <div ref={checkingRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Escáner de aves', 'Bird scanner')} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-forest-950 p-6 text-sm text-ink">
+    <div ref={checkingRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="scanner-loading-title" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-forest-950 p-6 text-sm text-ink">
+      <h2 id="scanner-loading-title" className="sr-only">{tx('Escáner de aves', 'Bird scanner')}</h2>
       <LoaderCircle aria-hidden="true" className="h-8 w-8 animate-spin text-action-turquoise" />
       <p role="status">{tx('Preparando escáner…', 'Preparing scanner…')}</p>
       <Button variant="ghost" onClick={onClose}>{tx('Salir', 'Exit')}</Button>
@@ -623,7 +624,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
   };
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Avistamiento XR', 'XR sighting')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="xr-sighting-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       {/* Hidden Canvas & Native Mobile Camera Input Fallback */}
       <canvas ref={canvasRef} className="hidden" />
       <input
@@ -636,7 +637,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
       />
 
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
-        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={`XR AVISTAMIENTO${detectedBird?.catalogNumber ? ` · #${detectedBird.catalogNumber}` : ''}`} subtitle="Flash: OFF · Cuidá la fauna" icon={<Binoculars aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="xr-sighting-title" title={`XR AVISTAMIENTO${detectedBird?.catalogNumber ? ` · #${detectedBird.catalogNumber}` : ''}`} subtitle="Flash: OFF · Cuidá la fauna" icon={<Binoculars aria-hidden="true" className="h-5 w-5" />} onClose={() => {
                 soundManager.playClick();
                 stopCamera();
                 clearScanTimer();
@@ -653,7 +654,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
               className="min-h-11 min-w-11 px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] border border-slate-900 shadow flex items-center gap-1 active:scale-95 transition-all cursor-pointer shrink-0"
               title="Cambiar entre cámara trasera y delantera"
             >
-              <RefreshCw className="w-3 h-3 stroke-[2.5]" />
+              <RefreshCw aria-hidden="true" className="w-3 h-3 stroke-[2.5]" />
               <span>Girar ({facingMode === 'environment' ? 'Trasera' : 'Delantera'})</span>
             </button>
           ) : (
@@ -671,7 +672,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
             className="min-h-11 min-w-11 ml-auto px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-300 font-black text-[11px] border border-amber-400/60 shadow flex items-center gap-1 active:scale-95 transition-all cursor-pointer shrink-0"
             title="Ver cómo se usa el avistamiento"
           >
-            <HelpCircle className="w-3 h-3" />
+            <HelpCircle aria-hidden="true" className="w-3 h-3" />
             <span>Ayuda</span>
           </button>
 
@@ -686,7 +687,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
             }}
             className="min-h-11 min-w-11 px-2.5 py-1 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-black text-[11px] border border-teal-300 shadow flex items-center gap-1 active:scale-95 transition-all cursor-pointer shrink-0"
           >
-            <Camera className="w-3 h-3" />
+            <Camera aria-hidden="true" className="w-3 h-3" />
             <span>{useRealCamera ? 'Cámara Nativa' : 'Activar Cámara'}</span>
           </button>
         </div>
@@ -759,7 +760,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
 
           {cameraError && !useRealCamera && !cleanViewMode && (
             <div className="absolute top-2.5 inset-x-3 z-30 bg-surface-950 border border-amber-500/60 rounded-xl p-2 flex items-center justify-between gap-2 text-[11px] text-amber-200 pointer-events-auto">
-              <span className="leading-tight">{cameraError}</span>
+              <span role="alert" className="leading-tight">{cameraError}</span>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -846,7 +847,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
                     onClick={() => setShowBirdInfoSheet(false)}
                     className="min-h-11 min-w-11 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-600 cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X aria-hidden="true" className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -946,7 +947,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
             <div className="pb-safe min-h-0 absolute inset-0 z-40 bg-surface-950 backdrop-blur-sm flex items-center justify-center p-3 animate-fadeIn pointer-events-auto overflow-y-auto">
               <div className="w-full max-w-xs bg-surface-900 border border-amber-400 rounded-3xl p-4 shadow-2xl text-center text-slate-100 my-auto">
                 <div className="w-12 h-12 mx-auto rounded-full bg-amber-400 text-slate-950 flex items-center justify-center border border-slate-900">
-                  <Sparkles className="w-6 h-6" />
+                  <Sparkles aria-hidden="true" className="w-6 h-6" />
                 </div>
                 <h4 className="mt-2 text-sm font-black text-amber-300 uppercase tracking-wide">
                   ¡Felicitaciones, explorador!
@@ -991,17 +992,17 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
                 <ol className="mt-2.5 space-y-2">
                   {[
                     {
-                      icon: <Binoculars className="w-4 h-4" />,
+                      icon: <Binoculars aria-hidden="true" className="w-4 h-4" />,
                       title: 'Apunta',
                       text: 'Mira por los binoculares hacia los árboles.'
                     },
                     {
-                      icon: <ScanSearch className="w-4 h-4" />,
+                      icon: <ScanSearch aria-hidden="true" className="w-4 h-4" />,
                       title: 'Espera',
                       text: 'El visor detecta el ave y te dice qué especie es.'
                     },
                     {
-                      icon: <Camera className="w-4 h-4" />,
+                      icon: <Camera aria-hidden="true" className="w-4 h-4" />,
                       title: 'Toma la foto',
                       text: 'Toca el botón blanco y queda guardada en tu catálogo.'
                     }
@@ -1055,7 +1056,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
               {/* Star Rating Display */}
               <div className="flex items-center justify-center gap-1.5 mb-3">
                 {[1, 2, 3].map((starIdx) => (
-                  <Star
+                  <Star aria-hidden="true"
                     key={starIdx}
                     className={`w-7 h-7 ${
                       starIdx <= Math.max(1, selfChecks.length)
@@ -1079,14 +1080,14 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
                 <p className="text-amber-200">Fotografía interactiva · composición ilustrativa — no es evidencia de que el ave estuvo frente a la cámara</p>
                 <p>Identificación sugerida por IA (Gemini) · puede contener errores</p>
               </div>
-              <button disabled={savingCapture || captureSave?.saved} onClick={saveCapture}
+              <button type="button" disabled={savingCapture || captureSave?.saved} onClick={saveCapture}
                 className="min-h-11 w-full rounded-xl game-btn-orange text-white text-xs font-bold">
                 {savingCapture ? 'Guardando…' : captureSave?.saved ? 'Guardado' : 'Guardar fotografía y registro'}
               </button>
               {captureSave && <p role={captureSave.saved ? 'status' : 'alert'} className="text-xs text-white my-2">{saveResultMessage(captureSave)}</p>}
 
               <div className="w-full flex gap-2">
-                <button
+                <button type="button"
                   disabled={savingCapture}
                   onClick={() => {
                     soundManager.playClick();
@@ -1097,7 +1098,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
                 >
                   Seguir en XR
                 </button>
-                <button
+                <button type="button"
                   disabled={savingCapture}
                   onClick={() => {
                     soundManager.playClick();
@@ -1127,14 +1128,14 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
                 className="min-h-11 min-w-11 flex items-center gap-1 text-[11px] font-bold text-slate-950 px-2.5 py-1 rounded-xl bg-sky-400 hover:bg-sky-300 border border-slate-900 shadow-md cursor-pointer active:scale-95 transition-all"
                 title="Volver a buscar un ave con el visor"
               >
-                <ScanSearch className="w-3.5 h-3.5" />
+                <ScanSearch aria-hidden="true" className="w-3.5 h-3.5" />
                 <span>
                   {detectedBird ? 'Buscar otra ave' : scanState === 'scanning' ? 'Buscando…' : 'Buscar de nuevo'}
                 </span>
               </button>
 
               {/* Camera mode toggle */}
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   if (useRealCamera) stopCamera();
@@ -1143,7 +1144,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
                 }}
                 className="min-h-11 min-w-11 flex items-center gap-1 text-[11px] text-teal-300 px-2.5 py-1 rounded-xl bg-surface-900 border border-teal-800/60 hover:text-white cursor-pointer"
               >
-                <RefreshCw className="w-3 h-3 text-teal-400" />
+                <RefreshCw aria-hidden="true" className="w-3 h-3 text-teal-400" />
                 <span>{useRealCamera ? 'Modo Selva XR' : 'Activar Cámara'}</span>
               </button>
             </div>
@@ -1151,7 +1152,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
             {/* Shutter Section (Botón circular blanco de obturador abajo al centro) */}
             <div className="flex items-center justify-between pt-0.5">
               <div className="text-[11px] text-teal-300 font-semibold flex items-center gap-1">
-                <Eye className="w-3.5 h-3.5 text-amber-400" />
+                <Eye aria-hidden="true" className="w-3.5 h-3.5 text-amber-400" />
                 <span>Efecto visual:</span>
                 <input
                   type="range"
@@ -1164,7 +1165,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
               </div>
 
               {/* WHITE CIRCULAR SHUTTER BUTTON */}
-              <button aria-label="Tomar Foto Perfecta"
+              <button type="button" aria-label="Tomar Foto Perfecta"
                 onClick={handleShutterCapture}
                 disabled={!detectedBird || isPhotoCapturing}
                 className="min-h-11 min-w-11 w-14 h-14 rounded-full bg-white p-1 border-4 border-slate-900 shadow-[0_0_20px_rgba(255,255,255,0.4)] flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-default disabled:hover:scale-100"
@@ -1188,23 +1189,23 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
                 title={isSongPlaying ? 'Pausar el canto' : 'Escuchar el canto del ave detectada'}
               >
                 {isSongPlaying ? (
-                  <Pause className="w-3.5 h-3.5" />
+                  <Pause aria-hidden="true" className="w-3.5 h-3.5" />
                 ) : (
-                  <Volume2 className="w-3.5 h-3.5 text-amber-400" />
+                  <Volume2 aria-hidden="true" className="w-3.5 h-3.5 text-amber-400" />
                 )}
                 <span>{isSongPlaying ? 'Pausar' : 'Canto'}</span>
               </button>
             </div>
 
             {/* Button: "Responder las 5 Consignas del Tucán" */}
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 onOpenQuizConsignas();
               }}
               className="min-h-11 min-w-11 w-full py-2 rounded-2xl game-btn-orange text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
             >
-              <HelpCircle className="w-4 h-4 text-amber-200" />
+              <HelpCircle aria-hidden="true" className="w-4 h-4 text-amber-200" />
               <span>RESPONDER LAS 5 CONSIGNAS DEL TUCÁN</span>
             </button>
           </div>

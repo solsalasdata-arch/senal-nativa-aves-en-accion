@@ -170,7 +170,7 @@ export const ToucanMindARViewer: React.FC<Props> = ({ onClose, profile, onRegist
   ];
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Escáner de señales', 'Sign scanner')} className="fixed inset-0 z-[60] flex items-center justify-center bg-forest-950 sm:p-3">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="mindar-scanner-title" className="fixed inset-0 z-[60] flex items-center justify-center bg-forest-950 sm:p-3">
       <div className="relative h-full w-full overflow-hidden bg-black sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-forest-800">
         <iframe key={attempt} ref={frameRef} tabIndex={-1} title={tx('Visor MindAR de aves', 'MindAR bird viewer')} src="/ar/viewer.html" allow="camera; accelerometer; gyroscope"
           className="absolute inset-0 w-full h-full border-0" />
@@ -178,7 +178,7 @@ export const ToucanMindARViewer: React.FC<Props> = ({ onClose, profile, onRegist
           <section ref={revealRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="discovery-reveal-title" className="ui-card flex max-h-[calc(100dvh-2.5rem)] w-full max-w-sm flex-col gap-2 overflow-y-auto p-3 text-center shadow-2xl sm:gap-4 sm:p-5">
             <Sparkles aria-hidden="true" className="mx-auto h-6 w-6 shrink-0 text-amber-300 sm:h-8 sm:w-8" />
             <h2 id="discovery-reveal-title" className="text-xl font-bold text-emerald-200 sm:text-2xl">{tx('¡Nuevo descubrimiento!', 'New discovery!')}</h2>
-            <img src={TARGET_BIRDS[revealTarget].image} alt="" className="mx-auto max-h-[22dvh] w-full max-w-[min(100%,20rem)] shrink-0 rounded-2xl object-contain sm:max-h-52" />
+            <img src={TARGET_BIRDS[revealTarget].image} alt={TARGET_BIRDS[revealTarget].commonName} className="mx-auto max-h-[22dvh] w-full max-w-[min(100%,20rem)] shrink-0 rounded-2xl object-contain sm:max-h-52" />
             <div><h3 className="text-xl font-semibold">{TARGET_BIRDS[revealTarget].commonName}</h3><p className="text-sm italic text-ink-muted">{TARGET_BIRDS[revealTarget].scientificName}</p></div>
             {audioStatus && <p role="status" aria-live="polite" className="text-sm text-ink-muted">{audioStatus}</p>}
             <Button variant="secondary" fullWidth onClick={() => playBirdAudio(revealTarget)}><Volume2 aria-hidden="true" className="mr-2 inline h-4 w-4" />{tx('Escuchar canto', 'Listen to bird call')}</Button>
@@ -189,7 +189,7 @@ export const ToucanMindARViewer: React.FC<Props> = ({ onClose, profile, onRegist
         <div className="pt-safe absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-forest-950/95 via-forest-950/75 to-transparent px-4 pb-6">
           <header className="flex items-center gap-3">
             <IconButton label={tx('Salir del escáner', 'Exit scanner')} onClick={onClose}><ArrowLeft aria-hidden="true" className="h-5 w-5" /></IconButton>
-            <div className="min-w-0 flex-1 text-ink"><h2 className="text-xs font-semibold text-emerald-200">{tx('Escáner de señales', 'Sign scanner')}</h2><p className="text-base font-semibold">{recognizedTarget === null ? tx('Descubrí aves del parque', 'Discover park birds') : `${tx('Descubriste:', 'You discovered:')} ${activeBird.commonName}`}</p></div>
+            <div className="min-w-0 flex-1 text-ink"><h2 id="mindar-scanner-title" className="text-xs font-semibold text-emerald-200">{tx('Escáner de señales', 'Sign scanner')}</h2><p className="text-base font-semibold">{recognizedTarget === null ? tx('Descubrí aves del parque', 'Discover park birds') : `${tx('Descubriste:', 'You discovered:')} ${activeBird.commonName}`}</p></div>
             <IconButton label={tx('Ayuda', 'Help')} aria-expanded={showHelp} aria-controls="scanner-help" onClick={() => setShowHelp(!showHelp)}><HelpCircle aria-hidden="true" className="h-5 w-5" /></IconButton>
           </header>
           <div role="status" aria-live="polite" className={`mt-3 flex items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-xs font-semibold ${tracking === 'error' ? 'border-rose-300 bg-rose-950 text-rose-100' : 'border-white/25 bg-forest-950 text-ink'}`}>
@@ -213,7 +213,7 @@ export const ToucanMindARViewer: React.FC<Props> = ({ onClose, profile, onRegist
               <span aria-hidden="true" className="h-1 w-8 rounded-full bg-ink-muted/60" />{expanded ? tx('Ocultar ficha', 'Hide details') : tx('Ver ficha completa', 'View full details')}{expanded ? <ChevronDown aria-hidden="true" className="h-4 w-4" /> : <ChevronUp aria-hidden="true" className="h-4 w-4" />}
             </button>
             <div id="scanner-details" className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-3">
-              <div className="flex items-center gap-3"><img src={activeBird.image} alt="" className="h-16 w-20 rounded-xl object-cover" /><div><h3 className="text-xl font-semibold">{activeBird.commonName}</h3><p className="text-xs italic text-ink-muted">{activeBird.scientificName}</p></div></div>
+              <div className="flex items-center gap-3"><img src={activeBird.image} alt={activeBird.commonName} className="h-16 w-20 rounded-xl object-cover" /><div><h3 className="text-xl font-semibold">{activeBird.commonName}</h3><p className="text-xs italic text-ink-muted">{activeBird.scientificName}</p></div></div>
               <Button variant="secondary" fullWidth onClick={() => playBirdAudio(activeTarget)}><Volume2 aria-hidden="true" className="mr-2 inline h-4 w-4" />{tx('Escuchar canto', 'Listen to bird call')}</Button>
               {!expanded && <p className="text-xs leading-relaxed text-ink-muted">{activeBird.funFact.match(/[^.!?]+[.!?]?/)?.[0]}</p>}
               <ol aria-label={tx('Pasos del descubrimiento', 'Discovery steps')} className="grid grid-cols-3 gap-2">{steps.map((step, index) => <li key={step.label} className="flex items-center gap-1 text-[11px] font-semibold">{step.done ? <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-action-emerald" /> : <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-ink-muted">{index + 1}</span>}{step.label}</li>)}</ol>

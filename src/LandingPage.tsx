@@ -9,6 +9,7 @@ import {
   MapPin,
 } from "lucide-react";
 import "./landing.css";
+import { SkipToContent } from "./components/SkipToContent";
 
 const birds = [
   {
@@ -33,7 +34,8 @@ const birds = [
 
 export default function LandingPage() {
   return (
-    <main className="sn-landing">
+    <div className="sn-landing">
+      <SkipToContent />
       <header className="sn-nav">
         <a
           className="sn-brand"
@@ -54,6 +56,7 @@ export default function LandingPage() {
         </nav>
       </header>
 
+      <main id="contenido-principal" tabIndex={-1}>
       <section className="sn-hero" id="inicio">
         <div className="sn-hero-copy">
           <span className="sn-eyebrow">
@@ -215,6 +218,7 @@ export default function LandingPage() {
           <span>Sin flash ni ruidos fuertes · cuidemos su hábitat</span>
         </div>
       </section>
+      </main>
       <footer className="sn-footer">
         <a className="sn-brand" href="#inicio">
           <img src="/assets/aistudio/toucan_waving_cutout.png" alt="" />
@@ -231,6 +235,6 @@ export default function LandingPage() {
           Abrir la guía <ArrowRight size={16} aria-hidden="true" />
         </a>
       </footer>
-    </main>
+    </div>
   );
 }

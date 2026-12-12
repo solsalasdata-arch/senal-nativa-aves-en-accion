@@ -131,15 +131,15 @@ export function StationChallengeModal({ station, profile, initialToken, practice
     submission.current = false;
   };
   const statuses: Record<Step, { label: string; icon: React.ReactNode }> = {
-    scan: { label: tx("Buscando QR…", "Looking for QR…"), icon: <Camera /> }, recognized: { label: tx("QR reconocido", "QR recognized"), icon: <CheckCircle /> },
-    invalid: { label: tx("QR inválido", "Invalid QR"), icon: <ShieldAlert /> }, other: { label: tx("Otra estación detectada", "Another station detected"), icon: <QrCode /> },
-    question: { label: tx("Desafío pendiente", "Challenge pending"), icon: <CircleHelp /> }, wrong: { label: tx("Respuesta incorrecta", "Incorrect answer"), icon: <ShieldAlert /> },
-    completed: { label: tx("Estación completada", "Station completed"), icon: <Award /> }, 'already-completed': { label: tx("Estación completada anteriormente", "Station previously completed"), icon: <CheckCircle /> },
-    'practice-done': { label: tx("Práctica completada — sin recompensa", "Practice completed — no reward"), icon: <CheckCircle /> }
+    scan: { label: tx("Buscando QR…", "Looking for QR…"), icon: <Camera aria-hidden="true" /> }, recognized: { label: tx("QR reconocido", "QR recognized"), icon: <CheckCircle aria-hidden="true" /> },
+    invalid: { label: tx("QR inválido", "Invalid QR"), icon: <ShieldAlert aria-hidden="true" /> }, other: { label: tx("Otra estación detectada", "Another station detected"), icon: <QrCode aria-hidden="true" /> },
+    question: { label: tx("Desafío pendiente", "Challenge pending"), icon: <CircleHelp aria-hidden="true" /> }, wrong: { label: tx("Respuesta incorrecta", "Incorrect answer"), icon: <ShieldAlert aria-hidden="true" /> },
+    completed: { label: tx("Estación completada", "Station completed"), icon: <Award aria-hidden="true" /> }, 'already-completed': { label: tx("Estación completada anteriormente", "Station previously completed"), icon: <CheckCircle aria-hidden="true" /> },
+    'practice-done': { label: tx("Práctica completada — sin recompensa", "Practice completed — no reward"), icon: <CheckCircle aria-hidden="true" /> }
   };
-  return <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Escáner QR y desafío de estación', 'Station QR scanner and challenge')} className="fixed inset-0 z-60 flex items-center justify-center p-3 bg-black/90 animate-fadeIn">
+  return <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="station-challenge-title" className="fixed inset-0 z-60 flex items-center justify-center p-3 bg-black/90 animate-fadeIn">
     <div className="pb-safe min-h-0 w-full max-w-sm max-h-[92dvh] overflow-y-auto rounded-3xl bg-surface-900 border border-teal-400 p-4 shadow-2xl space-y-3">
-      <ModalHeader title={tx('Escáner QR y desafío de estación', 'Station QR scanner and challenge')} onClose={close} icon={<QrCode />} />
+      <ModalHeader titleId="station-challenge-title" title={tx('Escáner QR y desafío de estación', 'Station QR scanner and challenge')} onClose={close} icon={<QrCode aria-hidden="true" />} />
       {practice && <p className="p-3 rounded-xl border border-amber-400 text-amber-200 text-xs font-bold">{tx("Modo práctica — no otorga XP ni valida la estación", "Practice mode — no XP or station validation")}</p>}
       <h4 aria-live="polite" className="flex items-center gap-2 text-amber-300 font-bold text-sm">{statuses[step].icon}{statuses[step].label}</h4>
       <p className="text-xs text-teal-200">{tx('Estación', 'Station')} {station.id}: {cp.name}</p>
@@ -151,7 +151,7 @@ export function StationChallengeModal({ station, profile, initialToken, practice
         </div>
         {engine && <p className="text-[11px] text-teal-300">{tx('Lector:', 'Decoder:')} {engine === 'jsqr' ? 'jsQR' : 'BarcodeDetector'}</p>}
         {error && <p role="alert" className="text-xs text-amber-200">{error}</p>}
-        <div className="flex gap-2"><Button variant="secondary" onClick={() => { release(); setFacing(value => value === 'environment' ? 'user' : 'environment'); }}> <RefreshCw className="w-4 h-4" /> {tx('Girar cámara', 'Flip camera')}</Button>
+        <div className="flex gap-2"><Button variant="secondary" onClick={() => { release(); setFacing(value => value === 'environment' ? 'user' : 'environment'); }}> <RefreshCw aria-hidden="true" className="w-4 h-4" /> {tx('Girar cámara', 'Flip camera')}</Button>
           <Button onClick={scanAgain}>{tx("Reintentar cámara", "Retry camera")}</Button></div>
         <Button variant="ghost" onClick={() => fileInput.current?.click()}>{tx("Elegir foto con un QR", "Choose a photo with a QR")}</Button>
         <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={async event => {
@@ -175,7 +175,7 @@ export function StationChallengeModal({ station, profile, initialToken, practice
         <Button variant="ghost" onClick={scanAgain}>{tx("Volver a escanear", "Scan again")}</Button></>}
       {(step === 'question' || step === 'wrong') && (practice || verified) && <div className="space-y-2">
         <p className="text-xs font-bold text-white">{cp.challenge.question}</p>
-        {cp.challenge.options.map((option, index) => <button key={index} disabled={step !== 'question'} onClick={() => setAnswer(index)} aria-pressed={answer === index}
+        {cp.challenge.options.map((option, index) => <button type="button" key={index} disabled={step !== 'question'} onClick={() => setAnswer(index)} aria-pressed={answer === index}
           className={`min-h-11 w-full p-2 rounded-xl border text-left text-xs ${answer === index ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-950 border-slate-700 text-slate-200'}`}>{String.fromCharCode(65 + index)}. {option}</button>)}
         {step === 'question' && <Button disabled={answer === null || (!practice && !verified)} onClick={submit}>{tx("Confirmar respuesta", "Confirm answer")}</Button>}
       </div>}
