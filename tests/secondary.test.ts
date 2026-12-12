@@ -71,6 +71,7 @@ test('bird guide and unauthenticated Drive retain their initial UI shells', () =
   assert.match(journal, /id="bird-tab-catalog"[^>]+aria-selected="true"[^>]+aria-controls="bird-panel-catalog"/);
   assert.match(journal, /id="bird-panel-catalog"[^>]+role="tabpanel"[^>]+aria-labelledby="bird-tab-catalog"/);
   assert.match(journal, /<h3[^>]*>CHINCHERO CHICO<\/h3>/i);
+  assert.match(journal, /alt="Catálogo Oficial de Siluetas Chinchero Chico" loading="lazy" decoding="async"/);
   assert.doesNotMatch(journal, /<h5\b/);
   const props = { isOpen: true, onClose: noop, activeProfile: profile, onRestoreProfileData: noop };
   const drive = render(React.createElement(GoogleDriveModal, props));
