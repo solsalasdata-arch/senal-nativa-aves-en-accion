@@ -9,6 +9,7 @@ import { LevelUpCelebrationModal } from '../src/components/LevelUpCelebrationMod
 import { ShopModal } from '../src/components/ShopModal';
 import { TriviaAndBirdGuideModal } from '../src/components/TriviaAndBirdGuideModal';
 import { GoogleDriveModal } from '../src/components/GoogleDriveModal';
+import { OfflineIndicator } from '../src/components/PWAInstallButton';
 import { createDefaultProfile } from '../src/utils/storage';
 
 const noop = () => {};
@@ -69,5 +70,11 @@ test('bird guide and unauthenticated Drive retain their initial UI shells', () =
   const drive = render(React.createElement(GoogleDriveModal, props));
   shell(drive);
   assert.match(drive, /Sign in with Google/);
+  assert.match(drive, /<div role="status"[^>]*><\/div>/);
+  assert.match(drive, /<div role="alert"[^>]*><\/div>/);
   assert.equal(render(React.createElement(GoogleDriveModal, { ...props, isOpen: false })), '');
+});
+
+test('offline indicator renders an empty live region before connection status changes', () => {
+  assert.match(render(React.createElement(OfflineIndicator)), /<div role="status"[^>]*><\/div>/);
 });

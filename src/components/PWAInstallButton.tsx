@@ -15,32 +15,33 @@ interface BeforeInstallPromptEvent extends Event {
 
 export const OfflineIndicator: React.FC = () => {
   const { tx } = useLanguage();
-  const [isOffline, setIsOffline] = useState<boolean>(
-    typeof navigator !== 'undefined' ? !navigator.onLine : false
-  );
+  const [isOffline, setIsOffline] = useState(false);
 
   useEffect(() => {
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    setIsOffline(!navigator.onLine);
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
 
-  if (!isOffline) return null;
-
   return (
-    <div role="status" className="bg-amber-500 text-slate-950 px-3 py-1 text-[10px] font-black flex items-center justify-center gap-1.5 shadow-md z-50">
-      <WifiOff aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
-      <span>
-        {tx(
-          'Modo Sendero Offline Activo · Datos y cantos guardados en tu teléfono',
-          'Offline Trail Mode Active · Data & bird calls saved on your phone'
-        )}
-      </span>
+    <div role="status">
+      {isOffline && (
+        <div className="bg-amber-500 text-slate-950 px-3 py-1 text-[10px] font-black flex items-center justify-center gap-1.5 shadow-md z-50">
+          <WifiOff aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
+          <span>
+            {tx(
+              'Modo Sendero Offline Activo · Datos y cantos guardados en tu teléfono',
+              'Offline Trail Mode Active · Data & bird calls saved on your phone'
+            )}
+          </span>
+        </div>
+      )}
     </div>
   );
 };

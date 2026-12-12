@@ -298,20 +298,25 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
         {/* Body */}
         <div className="pb-safe min-h-0 p-3.5 space-y-3 flex-1 overflow-y-auto text-xs text-slate-200">
           {/* Status Alert */}
-          {statusMessage && (
-            <div
-              className={`p-2.5 rounded-xl border text-[11px] flex items-start gap-2 ${
-                statusMessage.type === 'success'
-                  ? 'bg-emerald-950/90 border-emerald-500 text-emerald-200'
-                  : statusMessage.type === 'error'
-                  ? 'bg-rose-950/90 border-rose-500 text-rose-200'
-                  : 'bg-teal-950/90 border-teal-500 text-teal-200'
-              }`}
-            >
-              <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
-              <span role={statusMessage.type === 'error' ? 'alert' : 'status'} className="flex-1 leading-snug">{statusMessage.text}</span>
-            </div>
-          )}
+          {(['status', 'alert'] as const).map(role => {
+            const message = (statusMessage?.type === 'error') === (role === 'alert') ? statusMessage : null;
+            return (
+              <div key={role} role={role} aria-atomic="true" className={message ? undefined : 'sr-only'}>
+                {message && (
+                  <div className={`p-2.5 rounded-xl border text-[11px] flex items-start gap-2 ${
+                    message.type === 'success'
+                      ? 'bg-emerald-950/90 border-emerald-500 text-emerald-200'
+                      : message.type === 'error'
+                      ? 'bg-rose-950/90 border-rose-500 text-rose-200'
+                      : 'bg-teal-950/90 border-teal-500 text-teal-200'
+                  }`}>
+                    <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span className="flex-1 leading-snug">{message.text}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
 
           {needsAuth ? (
             /* UNAUTHENTICATED VIEW WITH OFFICIAL GOOGLE SIGN-IN BUTTON */
