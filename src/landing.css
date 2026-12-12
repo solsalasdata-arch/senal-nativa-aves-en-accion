@@ -67,6 +67,11 @@
 .sn-text-link:hover {
   color: var(--gold);
 }
+.sn-nav nav > a:not(.sn-nav-cta) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
 .sn-nav-cta {
   min-height: 44px;
   display: flex;

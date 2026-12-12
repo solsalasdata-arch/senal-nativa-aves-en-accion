@@ -13,7 +13,7 @@ export function StoredPhoto({ photo }: { photo: PhotoRef }) {
   const url = usePhotoUrl(photo);
   const [error, setError] = useState('');
   return <figure className="space-y-2 min-w-0">
-    {url ? <img src={url} alt={photoKindLabel(photo.kind)} className="w-full h-36 rounded-xl object-contain bg-surface-900" /> : <p className="rounded-xl bg-surface-900 p-3 text-xs text-ink-muted">Foto no disponible en este dispositivo</p>}
+    {url ? <img src={url} alt={photoKindLabel(photo.kind)} loading="lazy" decoding="async" className="w-full h-36 rounded-xl object-contain bg-surface-900" /> : <p className="rounded-xl bg-surface-900 p-3 text-xs text-ink-muted">Foto no disponible en este dispositivo</p>}
     <figcaption className="text-xs text-ink-muted space-y-1">
       <p>{photoKindLabel(photo.kind)}</p>
       <p>{new Date(photo.createdAt).toLocaleString()}</p>
@@ -53,7 +53,7 @@ export function JournalCard({ entry, photos = [] }: { entry: JournalRecord; phot
     {entry.selfAssessment && <p className="text-xs text-amber-200">Autoevaluación declarada: {entry.selfAssessment.stars} ★ · la app no analiza la calidad de la foto</p>}
     {photo ? <StoredPhoto photo={photo} /> : entry.photoId ? <p className="text-xs text-ink-muted">Foto no disponible en este dispositivo</p> : null}
     {!photo && entry.photoUrl?.startsWith('/assets/') && <figure>
-      <img src={entry.photoUrl} alt="Ilustración del catálogo" className="h-24 rounded-xl object-contain" />
+      <img src={entry.photoUrl} alt="Ilustración del catálogo" loading="lazy" decoding="async" className="h-24 rounded-xl object-contain" />
       <figcaption className="text-xs text-ink-muted">Ilustración del catálogo · no es evidencia</figcaption>
     </figure>}
   </Card>;

@@ -640,6 +640,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   <img
                     src={featuredChinchero.image}
                     alt="Chinchero Chico"
+                    decoding="async"
                     className="absolute inset-0 z-10 w-full h-full object-cover object-center group-hover:scale-102 transition-transform duration-300"
                   />
 
@@ -700,6 +701,8 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
               <img
                 src="/assets/aistudio/Editing_bird_images_and_silhouettes_b4122078.jpg"
                 alt="Catálogo Oficial de Siluetas Chinchero Chico"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-[240px] object-contain object-top rounded-xl"
               />
             </div>
@@ -822,6 +825,8 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                             src={encodeURI(bird.image)}
                             style={{ objectPosition: bird.imageFocus || 'center' }}
                             alt={bird.commonName}
+                            loading="lazy"
+                            decoding="async"
                             className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-300 hover:scale-105"
                           />
                         ) : (
@@ -1065,7 +1070,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
         <div id="bird-panel-journal" role="tabpanel" aria-labelledby="bird-tab-journal" hidden={activeTab !== 'journal'} tabIndex={0} className="pb-safe min-h-0 flex-1 overflow-y-auto p-3.5 space-y-3">
           {activeTab === 'journal' && <>
             <div className="rounded-2xl overflow-hidden border border-amber-400/80 bg-[#E8FAF6] p-2 shadow-xl flex items-center justify-center min-h-[240px]">
-              <img src="/assets/aistudio/Toucan_writing_adventure_diary_9f3bf558.jpg" alt="Diario de Aventuras Oficial" className="w-full h-[240px] object-contain object-top rounded-xl" />
+              <img src="/assets/aistudio/Toucan_writing_adventure_diary_9f3bf558.jpg" alt="Diario de Aventuras Oficial" loading="lazy" decoding="async" className="w-full h-[240px] object-contain object-top rounded-xl" />
             </div>
             <JournalPanel profile={playerProfile} onRegister={() => handleOpenJournalForm(CATALOG_BIRDS_DATA[5])} onOpenDrive={onOpenDrive} />
           </>}
