@@ -134,6 +134,12 @@ test('package failure is reported without claiming that the package is ready', a
   assert.ok(sw.installed.has(origin + '/assets/aistudio/toucan_waving_cutout.png'));
 });
 
+test('the compressed welcome artwork is available offline before downloading the field package', async () => {
+  const sw = offlineWorker({ online: true });
+  await sw.lifetime('install');
+  assert.ok(sw.installed.has(origin + '/assets/aistudio/bienvenida-parque.webp'));
+});
+
 test('a new shell revision deletes the old shell but keeps the field package available offline', async () => {
   const initial = offlineWorker({ online: true });
   await initial.lifetime('install');

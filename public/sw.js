@@ -7,7 +7,7 @@ const AR_SCRIPTS = new Set([
   'https://aframe.io/releases/1.4.2/aframe.min.js',
   'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js'
 ]);
-const CORE_MEDIA = ['/assets/aistudio/toucan_waving_cutout.png'];
+const CORE_MEDIA = ['/assets/aistudio/toucan_waving_cutout.png', '/assets/aistudio/bienvenida-parque.webp'];
 const SHELL = ['/index.html', '/manifest.json', AR_VIEWER, '/ar/targets.mind', ...CORE_MEDIA, ...self.PWA_SHELL.assets];
 const ICONS = [
   '/favicon-64.png',
@@ -25,7 +25,6 @@ const FIELD_PACKAGE = [
   '/assets/aistudio/En_el_dialogo_que_diga_c420835e.jpg',
   '/assets/aistudio/Toucan_writing_adventure_diary_9f3bf558.jpg',
   '/assets/aistudio/Aves_en_Acci_n_5f43966c.jpg',
-  '/assets/aistudio/Botanical_park_start_screen_logo_11198c3d_2d966cdf.jpg',
   '/assets/aistudio/Botanical_park_start_screen_logo_546dfb3b_47fb3d00.jpg',
   '/assets/aistudio/Remove_text_from_screen_248c7528_824b6a34.jpg',
   '/assets/aistudio/Toucan_perched_on_branch_8ab41bfc_230157f9.jpg',
