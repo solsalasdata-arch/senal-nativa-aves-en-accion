@@ -319,10 +319,16 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
   }, [audioIsPlaying]);
 
   const dialogRef = useModalEscape(isOpen, onClose);
-  const silhouetteRef = useModalEscape(isOpen && !!silhouetteGameBird, () => setSilhouetteGameBird(null));
-  const sheetRef = useModalEscape(isOpen && !!inspectingBird, () => setInspectingBird(null));
-  const observationRef = useModalEscape(isOpen && !!journalModalBird, () => setJournalModalBird(null));
-  const subdialogOpen = !!(silhouetteGameBird || inspectingBird || journalModalBird);
+  const subdialogTitle = journalModalBird ? 'bird-observation-title'
+    : inspectingBird ? 'bird-sheet-title' : silhouetteGameBird ? 'bird-silhouette-title' : null;
+  const subdialogRef = useModalEscape(isOpen && !!subdialogTitle, () => {
+    if (journalModalBird) setJournalModalBird(null);
+    else if (inspectingBird) setInspectingBird(null);
+    else setSilhouetteGameBird(null);
+  });
+  useEffect(() => {
+    if (isOpen && subdialogTitle) subdialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+  }, [isOpen, subdialogTitle, subdialogRef]);
 
   if (!isOpen) return null;
 
@@ -555,7 +561,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
       <div
         className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl"
       >
-        <div inert={subdialogOpen} className="contents">
+        <div inert={!!subdialogTitle} className="contents">
         {/* TOP HEADER */}
         <div className="bg-surface-950 px-3.5 pt-3 pb-2 border-b border-teal-800/60 shrink-0">
           <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="bird-guide-title" title={tx('COLECCIÓN DE AVES · YUNGAS', 'BIRD COLLECTION · YUNGAS')} subtitle={tx('Catálogo, cantos, diario y trivia', 'Catalog, songs, journal and trivia')} icon={<Bird aria-hidden="true" className="h-5 w-5" />} onClose={() => {
@@ -599,7 +605,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
           </div>
         </div>
 
-        {!subdialogOpen && journalFeedback}
+        {!subdialogTitle && journalFeedback}
 
         {/* ============================================================== */}
         {/* TAB 1: CATÁLOGO DE AVES (011 AL 018) */}
@@ -1233,13 +1239,15 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
         </div>
         </div>
 
+        {subdialogTitle && (
+          <div ref={subdialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={subdialogTitle} className="absolute inset-0 z-50 bg-black flex flex-col p-3 animate-fadeIn select-none text-white">
         {/* ============================================================== */}
         {/* SUBMODAL 1: JUEGO "SILUETA MISTERIOSA" */}
         {/* ============================================================== */}
         {silhouetteGameBird && (() => {
           const localizedSilBird = localizeCatalogBird(silhouetteGameBird, lang);
           return (
-          <div ref={silhouetteRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="bird-silhouette-title" className="absolute inset-0 z-50 bg-black flex flex-col p-3 animate-fadeIn select-none">
+          <>
             <div className="flex items-center justify-between pb-2 border-b border-teal-900 shrink-0">
               <div className="flex items-center gap-2">
                 <span className="text-xl">🕵️</span>
@@ -1451,7 +1459,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </div>
               )}
             </div>
-          </div>
+          </>
           );
         })()}
 
@@ -1461,7 +1469,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
         {inspectingBird && (() => {
           const localizedInspBird = localizeCatalogBird(inspectingBird, lang);
           return (
-          <div ref={sheetRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="bird-sheet-title" className="absolute inset-0 z-50 bg-black flex flex-col p-3 animate-fadeIn select-none text-white">
+          <>
             <div className="flex items-center justify-between pb-2 border-b border-teal-900 shrink-0">
               <div>
                 <h3 id="bird-sheet-title" className="text-xs font-black text-white uppercase tracking-wider">
@@ -1632,7 +1640,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 <span>{tx('Registrar en Diario de Campo (4 Toques)', 'Log in Field Journal (4 Taps)')}</span>
               </button>
             </div>
-          </div>
+          </>
           );
         })()}
 
@@ -1640,7 +1648,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
         {/* SUBMODAL 3: FORMULARIO CIENTÍFICO DE 4 TOQUES */}
         {/* ============================================================== */}
         {journalModalBird && (
-          <div ref={observationRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="bird-observation-title" className="absolute inset-0 z-50 bg-black flex flex-col p-3 animate-fadeIn select-none text-white">
+          <>
             <div className="flex items-center justify-between pb-2 border-b border-teal-900 shrink-0">
               <div>
                 <h3 id="bird-observation-title" className="text-xs font-black text-white uppercase tracking-wider">
@@ -1838,6 +1846,8 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </button>
               </div>
             </div>
+          </>
+        )}
           </div>
         )}
 
