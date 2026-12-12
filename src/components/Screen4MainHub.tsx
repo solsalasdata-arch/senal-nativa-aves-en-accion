@@ -9,6 +9,7 @@ import { soundManager } from '../utils/audio';
 import { PlayerProfile, Mission } from '../types/game';
 import { useLanguage, LanguageSelector, localizeMission, localizeDifficultyLabel } from '../utils/i18n';
 import { PWAInstallButton } from './PWAInstallButton';
+import { FieldPackageDownload } from './FieldPackageDownload';
 import { AvatarIcon } from './AvatarIcon';
 import { isRealObservation } from '../utils/journal';
 import { Button, IconButton, Card, ModalHeader, ProgressBar, EmptyState, StatusPill } from './ui';
@@ -87,6 +88,7 @@ export const Screen4MainHub: React.FC<Screen4MainHubProps> = ({
         {playerProfile.hasRisingObserverBadge && <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-discovery-amber/50 p-2 text-left text-xs text-amber-200" onClick={() => onOpenBadge && navigate(onOpenBadge)}><Award aria-hidden="true" className="h-5 w-5 shrink-0" />{tx('Observador en Ascenso · Ver insignia', 'Rising Observer · View badge')}</button>}
       </Card>
       <div className="grid grid-cols-2 gap-3"><Button variant="ghost" className="min-h-16 bg-forest-950 text-xs" icon={<BookOpen aria-hidden="true" className="h-5 w-5 shrink-0" />} onClick={() => navigate(onOpenJournal)}>{tx('Diario de campo', 'Field journal')}</Button><Button variant="ghost" className="min-h-16 bg-forest-950 text-xs" icon={<Users aria-hidden="true" className="h-5 w-5 shrink-0" />} onClick={() => navigate(onOpenSquadsAndSeasons)}>{tx('Cuadrillas', 'Squads')}</Button></div>
+      <FieldPackageDownload />
     </main>
 
     <nav aria-label={tx('Navegación principal', 'Main navigation')} className="pb-safe relative grid shrink-0 grid-cols-4 items-end gap-1 border-t border-white/20 bg-forest-950 px-2 pt-3">

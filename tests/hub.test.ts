@@ -25,6 +25,7 @@ test('hub exposes four named navigation actions, profile stats and mission progr
   assert.match(html, /<main[^>]+id="contenido-principal"[^>]+tabindex="-1"/);
   for (const text of ['Navegación principal', 'Explorar', 'Escanear', 'Mis aves', 'Mi progreso', 'Más opciones', 'Escuchar al tucán', 'Objetivo de hoy', 'Ver misiones']) assert.ok(html.includes(text));
   assert.match(html, /0 XP/);
+  assert.match(html, /Descargar paquete de campo \(offline\)/);
   assert.doesNotMatch(html, /animate-(float|pulse)/);
   assert.doesNotMatch(html, /FLUJO MIRO/);
 });

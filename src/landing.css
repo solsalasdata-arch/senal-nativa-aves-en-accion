@@ -96,7 +96,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #597469;
+  color: #4c665a;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -108,11 +108,11 @@
   margin: 42px 0 14px;
   font-size: 12px;
   letter-spacing: 0.19em;
-  color: #8a7855;
+  color: #73603c;
   font-weight: 700;
 }
 .sn-edition span {
-  color: #c99c49;
+  color: #79591f;
 }
 .sn-hero h1,
 .sn-intro h2,
@@ -178,7 +178,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #6a7b6f;
+  color: #56675c;
   font-size: 12px;
   margin-top: 32px;
 }
@@ -219,7 +219,7 @@
   font-size: 12px;
   letter-spacing: 0.15em;
   font-weight: 700;
-  color: #a17a32;
+  color: #79591f;
 }
 .sn-hero-figure figcaption i {
   font-weight: 400;
@@ -234,7 +234,7 @@
   color: #63786a;
 }
 .sn-hero-index span {
-  color: #c2a165;
+  color: #79591f;
 }
 .sn-intro {
   padding: 85px clamp(24px, 11vw, 170px) 80px;
@@ -243,10 +243,13 @@
   position: relative;
 }
 .sn-section-kicker {
-  color: #597267;
+  color: #4c665a;
 }
 .sn-section-kicker span {
-  color: #b37e22;
+  color: #79591f;
+}
+.sn-birds .sn-section-kicker span {
+  color: #f2c45f;
 }
 .sn-intro-grid {
   display: grid;
@@ -270,7 +273,7 @@
 .sn-intro-copy p {
   font-size: 13px;
   line-height: 1.8;
-  color: #5c7065;
+  color: #506459;
   margin: 0 0 12px;
 }
 .sn-intro-copy p:last-child {
@@ -315,7 +318,7 @@
   font-size: 12px;
   letter-spacing: 0.15em;
   font-weight: 700;
-  color: #9b782f;
+  color: #79591f;
 }
 .sn-field-note h3 {
   font:
@@ -329,7 +332,7 @@
 .sn-field-note p {
   font-size: 14px;
   line-height: 1.7;
-  color: #64756a;
+  color: #506459;
   margin: 0;
   max-width: 270px;
 }
@@ -347,7 +350,7 @@
   font-size: 12px;
   letter-spacing: 0.16em;
   font-weight: 700;
-  color: #98722a;
+  color: #79591f;
   padding-top: 3px;
 }
 .sn-offline p {

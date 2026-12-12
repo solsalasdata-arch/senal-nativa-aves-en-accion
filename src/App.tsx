@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { Screen1Splash } from './components/Screen1Splash';
 import { Screen2PlayerSelector } from './components/Screen2PlayerSelector';
 import { Screen3HostPresentation } from './components/Screen3HostPresentation';
@@ -28,6 +28,12 @@ type ScreenId = 'screen1' | 'screen2' | 'screen3' | 'screen4';
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenId>('screen1');
+  const previousScreen = useRef(currentScreen);
+  useLayoutEffect(() => {
+    if (previousScreen.current === currentScreen) return;
+    previousScreen.current = currentScreen;
+    document.getElementById('contenido-principal')?.focus();
+  }, [currentScreen]);
   const [showLevelUpModal, setShowLevelUpModal] = useState(false);
   const [showDetailCelebration, setShowDetailCelebration] = useState(false);
   const {

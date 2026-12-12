@@ -27,6 +27,7 @@ const bundle = await build({
         export const useState = (...args) => globalThis.__appHooks.useState(...args);
         export const useRef = (...args) => globalThis.__appHooks.useRef(...args);
         export const useEffect = (...args) => globalThis.__appHooks.useEffect(...args);
+        export const useLayoutEffect = (...args) => globalThis.__appHooks.useLayoutEffect(...args);
         export const useCallback = value => value;
       `, loader: 'js' }));
       builder.onResolve({ filter: /^\.\/components\// }, args => ({ path: args.path.split('/').pop()!, namespace: 'test-components' }));
@@ -60,6 +61,7 @@ function harness(initial?: PlayerProfile[]) {
   setActiveProfileId(profiles[0].id);
   const slots: any[] = [];
   const effects: (() => unknown)[] = [];
+  const layoutEffects: (() => unknown)[] = [];
   let cursor = 0;
   (globalThis as any).__appHooks = {
     useState(initial: any) {
@@ -72,10 +74,11 @@ function harness(initial?: PlayerProfile[]) {
       if (!(index in slots)) slots[index] = { current: initial };
       return slots[index];
     },
-    useEffect(effect: () => unknown) { effects.push(effect); }
+    useEffect(effect: () => unknown) { effects.push(effect); },
+    useLayoutEffect(effect: () => unknown) { layoutEffects.push(effect); }
   };
   let tree: any;
-  const render = () => { cursor = 0; effects.length = 0; tree = App(); };
+  const render = () => { cursor = 0; effects.length = 0; layoutEffects.length = 0; tree = App(); };
   const findElement = (name: string, node = tree): any => {
     if (!node) return;
     if (Array.isArray(node)) return node.map(n => n == null ? undefined : findElement(name, n)).find(Boolean);
@@ -84,10 +87,31 @@ function harness(initial?: PlayerProfile[]) {
   };
   const find = (name: string) => findElement(name)?.props;
   render();
-  return { render, find, findElement, effects, profiles, data, block(value: boolean, profileOnly = false) { blocked = value ? profileOnly ? 'profiles' : 'all' : false; },
+  return { render, find, findElement, effects, layoutEffects, profiles, data, block(value: boolean, profileOnly = false) { blocked = value ? profileOnly ? 'profiles' : 'all' : false; },
     current: () => loadProfilesList().find(p => p.id === profiles[0].id)! };
 }
 const observation = { source: 'field' as const, birdName: 'Ave', scientificName: 'Avis test', trailName: '', notes: '' };
+
+test('screen navigation focuses the incoming main landmark without moving initial focus', () => {
+  const app = harness();
+  const focus = { calls: 0 };
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: {
+    activeElement: null,
+    getElementById: (id: string) => id === 'contenido-principal' ? { focus: () => focus.calls++ } : null,
+  } });
+  try {
+    for (const effect of app.layoutEffects) effect();
+    assert.equal(focus.calls, 0);
+    app.find('Screen1Splash').onStartAdventure();
+    app.render();
+    for (const effect of app.layoutEffects) effect();
+    assert.equal(focus.calls, 1);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'document', descriptor);
+    else Reflect.deleteProperty(globalThis, 'document');
+  }
+});
 
 test('switching profiles changes the React key of the retained trivia view', () => {
   const first = createDefaultProfile('Ana');

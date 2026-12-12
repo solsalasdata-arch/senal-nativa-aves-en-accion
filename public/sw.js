@@ -1,21 +1,28 @@
 importScripts('/pwa-shell.js');
 const CACHE_PREFIX = 'senal-nativa-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v11-${self.PWA_SHELL.revision}`;
+const CACHE_NAME = `${CACHE_PREFIX}v12-${self.PWA_SHELL.revision}`;
 const AR_VIEWER = '/ar/viewer.html';
 const AR_SCRIPTS = new Set([
   'https://aframe.io/releases/1.4.2/aframe.min.js',
   'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js'
 ]);
-const SHELL = ['/index.html', '/manifest.json', AR_VIEWER, ...self.PWA_SHELL.assets];
-
-// Core static assets and 21 species photos + 21 real .mp3 calls to pre-cache for offline trail usage
-const PRECACHE_ASSETS = [
-  '/ar/targets.mind',
+const CORE_MEDIA = ['/assets/aistudio/toucan_waving_cutout.png'];
+const SHELL = ['/index.html', '/manifest.json', AR_VIEWER, '/ar/targets.mind', ...CORE_MEDIA, ...self.PWA_SHELL.assets];
+const ICONS = [
   '/favicon-64.png',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png',
+];
+const FIELD_PACKAGE = [
+  ...AR_SCRIPTS,
+  '/assets/aistudio/toucan_guide_portrait.jpg',
+  ...CORE_MEDIA,
+  '/assets/aistudio/Add_bird_song_interface_data_9b786ba3.jpg',
+  '/assets/aistudio/Editing_bird_images_and_silhouettes_b4122078.jpg',
+  '/assets/aistudio/En_el_dialogo_que_diga_c420835e.jpg',
+  '/assets/aistudio/Toucan_writing_adventure_diary_9f3bf558.jpg',
   '/assets/aistudio/Aves_en_Acci_n_5f43966c.jpg',
   '/assets/aistudio/Botanical_park_start_screen_logo_11198c3d_2d966cdf.jpg',
   '/assets/aistudio/Botanical_park_start_screen_logo_546dfb3b_47fb3d00.jpg',
@@ -93,8 +100,35 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(SHELL);
     await Promise.allSettled(
-      [...PRECACHE_ASSETS, ...AR_SCRIPTS].map(url => cache.add(url))
+      [...ICONS, ...AR_SCRIPTS].map(url => cache.add(url))
     );
+  })());
+});
+
+self.addEventListener('message', event => {
+  const port = event.ports[0];
+  if (event.data?.type !== 'DOWNLOAD_FIELD_PACKAGE' || !port) return;
+  event.waitUntil((async () => {
+    const total = FIELD_PACKAGE.length;
+    let completed = 0;
+    const report = status => port.postMessage({ status, completed, total });
+    report('progress');
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      for (const url of FIELD_PACKAGE) {
+        if (!await cache.match(url)) {
+          const request = new Request(new URL(url, self.location.origin), { signal: AbortSignal.timeout(30_000) });
+          const response = await fetch(request);
+          if (response.status !== 200 || response.headers.get('content-type')?.includes('text/html')) throw new Error('Invalid field asset');
+          await cache.put(request, response);
+        }
+        completed++;
+        report('progress');
+      }
+      report('complete');
+    } catch {
+      report('error');
+    }
   })());
 });
 
@@ -135,12 +169,20 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (!isARScript && !('/ar/targets.mind' === url.pathname || SHELL.includes(url.pathname) ||
-    url.pathname.startsWith('/assets/') || PRECACHE_ASSETS.includes(url.pathname))) return;
+    url.pathname.startsWith('/assets/') || ICONS.includes(url.pathname))) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
+    let cached = await cache.match(request);
     const range = request.headers.get('Range');
+    if (!cached && range && url.pathname.startsWith('/assets/aves/') && url.pathname.endsWith('.mp3')) {
+      const fullRequest = new Request(url.href);
+      const complete = await fetch(fullRequest);
+      if (complete.status === 200 && !complete.headers.get('content-type')?.includes('text/html')) {
+        cached = complete;
+        await cache.put(fullRequest, complete.clone()).catch(() => {});
+      } else return fetch(request);
+    }
     if (cached) {
       if (!range) return cached;
       const match = /^bytes=(\d*)-(\d*)$/.exec(range);

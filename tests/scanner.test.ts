@@ -8,10 +8,34 @@ import { SightingSimulationModal } from '../src/components/SightingSimulationMod
 import { createDefaultProfile } from '../src/utils/storage';
 import { registerMindARDiscovery, completeMindARChallenge } from '../src/utils/mindarProgress';
 import type { PlayerProfile } from '../src/types/game';
+import { CloudRecognitionConsent, hasCloudRecognitionConsent, rememberCloudRecognitionConsent } from '../src/components/CloudRecognitionConsent';
 
 const profile = createDefaultProfile('Ana');
 const viewer = readFileSync(new URL('../public/ar/viewer.html', import.meta.url), 'utf8');
 const action = () => ({ saved: true, status: 'registered' as const });
+
+test('cloud recognition explains the transfer and offers an explicit alternative', () => {
+  const html = renderToStaticMarkup(React.createElement(CloudRecognitionConsent, {
+    dialogRef: React.createRef<HTMLDivElement>(), onAccept() {}, onDecline() {},
+  }));
+  assert.match(html, /aria-labelledby="cloud-recognition-title"/);
+  assert.match(html, /MindAR.*dispositivo/);
+  assert.match(html, /imágenes.*Gemini de Google/);
+  assert.match(html, /Aceptar y usar reconocimiento en la nube/);
+  assert.match(html, /Salir sin enviar imágenes/);
+});
+
+test('the tutorial is not consent and remembering consent is scoped to session storage', () => {
+  const data = new Map([['senial_nativa_xr_tutorial_seen_v1', '1']]);
+  const session = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); } };
+  assert.equal(hasCloudRecognitionConsent(session), false);
+  rememberCloudRecognitionConsent(session);
+  assert.equal(hasCloudRecognitionConsent(session), true);
+  assert.equal(hasCloudRecognitionConsent({ getItem: () => null }), false);
+  const blocked = { getItem() { throw Error('storage disabled'); }, setItem() { throw Error('storage disabled'); } };
+  assert.equal(hasCloudRecognitionConsent(blocked), false);
+  assert.doesNotThrow(() => rememberCloudRecognitionConsent(blocked));
+});
 const render = (player: PlayerProfile) => renderToStaticMarkup(React.createElement(ToucanMindARViewer, {
   profile: player, onClose: () => {}, onRegister: action, onComplete: action,
   onRetrySave: () => true, onJournal: () => {},

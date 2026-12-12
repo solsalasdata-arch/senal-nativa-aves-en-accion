@@ -36,8 +36,8 @@ export const OfflineIndicator: React.FC = () => {
           <WifiOff aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
           <span>
             {tx(
-              'Modo Sendero Offline Activo · Datos y cantos guardados en tu teléfono',
-              'Offline Trail Mode Active · Data & bird calls saved on your phone'
+              'Sin conexión · Solo están disponibles los recursos ya guardados',
+              'Offline · Only previously saved resources are available'
             )}
           </span>
         </div>

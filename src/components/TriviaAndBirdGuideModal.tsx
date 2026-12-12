@@ -556,70 +556,39 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 onClose();
               }} /></div>
 
-          {/* 4 SEGMENTED NAVIGATION TABS */}
-          <div className="grid grid-cols-4 gap-1 p-1 bg-surface-900 rounded-xl border border-teal-900/60 text-[11px] font-bold">
-            <button type="button"
-              onClick={() => {
-                soundManager.playClick();
-                setActiveTab('catalog');
-              }}
-              className={`min-h-11 min-w-11 py-1.5 rounded-lg transition-all text-center flex flex-col items-center justify-center ${
-                activeTab === 'catalog'
-                  ? 'bg-teal-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Bird aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
-              <span>{tx('Catálogo', 'Catalog')}</span>
-            </button>
-
-            <button type="button"
-              onClick={() => {
-                soundManager.playClick();
-                setActiveTab('audio');
-              }}
-              className={`min-h-11 min-w-11 py-1.5 rounded-lg transition-all text-center flex flex-col items-center justify-center ${
-                activeTab === 'audio'
-                  ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Music aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
-              <span>{tx('Cantos', 'Calls')}</span>
-            </button>
-
-            <button type="button"
-              onClick={() => {
-                soundManager.playClick();
-                setActiveTab('journal');
-              }}
-              className={`min-h-11 min-w-11 py-1.5 rounded-lg transition-all text-center flex flex-col items-center justify-center relative ${
-                activeTab === 'journal'
-                  ? 'bg-amber-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <BookOpen aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
-              <span>{tx('Diario', 'Journal')}</span>
-              {playerProfile.hasDetailObserverBadge && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-slate-900" />
-              )}
-            </button>
-
-            <button type="button"
-              onClick={() => {
-                soundManager.playClick();
-                setActiveTab('trivia');
-              }}
-              className={`min-h-11 min-w-11 py-1.5 rounded-lg transition-all text-center flex flex-col items-center justify-center ${
-                activeTab === 'trivia'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <HelpCircle aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
-              <span>Trivia ({questionsAnsweredCount}/5)</span>
-            </button>
+          <div role="tablist" aria-label={tx('Colección de aves', 'Bird collection')} className="grid grid-cols-4 gap-1 p-1 bg-surface-900 rounded-xl border border-teal-900/60 text-[11px] font-bold" onKeyDown={event => {
+            const tabs = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+            const index = tabs.indexOf(event.target as HTMLButtonElement);
+            if (index < 0) return;
+            let next: number;
+            switch (event.key) {
+              case 'ArrowRight': next = (index + 1) % tabs.length; break;
+              case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+              case 'Home': next = 0; break;
+              case 'End': next = tabs.length - 1; break;
+              default: return;
+            }
+            event.preventDefault();
+            tabs[next].focus();
+            tabs[next].click();
+          }}>
+            {([
+              { id: 'catalog', label: tx('Catálogo', 'Catalog'), Icon: Bird, color: 'bg-teal-800' },
+              { id: 'audio', label: tx('Cantos', 'Calls'), Icon: Music, color: 'bg-emerald-800' },
+              { id: 'journal', label: tx('Diario', 'Journal'), Icon: BookOpen, color: 'bg-amber-800' },
+              { id: 'trivia', label: `Trivia (${questionsAnsweredCount}/5)`, Icon: HelpCircle, color: 'bg-indigo-700' },
+            ] as const).map(({ id, label, Icon, color }) => (
+              <button key={id} type="button" role="tab" id={`bird-tab-${id}`} aria-selected={activeTab === id}
+                aria-controls={`bird-panel-${id}`} tabIndex={activeTab === id ? 0 : -1}
+                onClick={() => { soundManager.playClick(); setActiveTab(id); }}
+                className={`relative min-h-11 min-w-11 py-1.5 rounded-lg transition-all text-center flex flex-col items-center justify-center ${activeTab === id ? `${color} text-white shadow-md` : 'text-slate-400 hover:text-slate-200'}`}>
+                <Icon aria-hidden="true" className="w-3.5 h-3.5 mb-0.5" />
+                <span>{label}</span>
+                {id === 'journal' && playerProfile.hasDetailObserverBadge && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-slate-900" />
+                )}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -633,8 +602,8 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
         {/* ============================================================== */}
         {/* TAB 1: CATÁLOGO DE AVES (011 AL 018) */}
         {/* ============================================================== */}
-        {activeTab === 'catalog' && (
-          <div className="pb-safe min-h-0 flex-1 overflow-y-auto p-3 space-y-3">
+        <div id="bird-panel-catalog" role="tabpanel" aria-labelledby="bird-tab-catalog" hidden={activeTab !== 'catalog'} tabIndex={0} className="pb-safe min-h-0 flex-1 overflow-y-auto p-3 space-y-3">
+          {activeTab === 'catalog' && <>
             
             {/* UPPER HALF: CHINCHERO CHICO ILLUSTRATED IN COLOR OVER CIRCULAR PARK SEAL */}
             <div
@@ -692,9 +661,9 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-surface-950 border border-teal-300/40 text-[11px] font-black text-amber-300 uppercase tracking-widest">
                     AVE DESTACADA · PARQUE BOTÁNICO BARÓN SCHUEL
                   </span>
-                  <h4 className="text-lg font-black text-white uppercase tracking-wider drop-shadow mt-0.5">
+                  <h3 className="text-lg font-black text-white uppercase tracking-wider drop-shadow mt-0.5">
                     CHINCHERO CHICO
-                  </h4>
+                  </h3>
                   <p className="text-[11px] italic text-teal-100 font-serif">
                     {featuredChinchero.scientificName} · {featuredChinchero.size} · {featuredChinchero.weight}
                   </p>
@@ -767,7 +736,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   }}
                   className={`min-h-11 min-w-11 flex-1 py-1 rounded-lg transition-all ${
                     catalogFilter === 'all'
-                      ? 'bg-teal-600 text-white shadow'
+                      ? 'bg-teal-800 text-white shadow'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -873,9 +842,9 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                       <div className="min-w-0">
                         {isUnlocked ? (
                           <>
-                            <h5 className="text-xs font-black text-white truncate leading-tight">
+                            <h4 className="text-xs font-black text-white truncate leading-tight">
                               {bird.commonName}
-                            </h5>
+                            </h4>
                             <p className="text-[11px] italic text-teal-300 font-serif truncate">
                               {bird.scientificName}
                             </p>
@@ -888,9 +857,9 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                           </>
                         ) : (
                           <>
-                            <h5 className="text-xs font-bold text-slate-300 truncate leading-tight">
+                            <h4 className="text-xs font-bold text-slate-300 truncate leading-tight">
                               {tx('Especie', 'Species')} #{bird.catalogNumber}
-                            </h5>
+                            </h4>
                             <p className="text-[11px] text-teal-400 truncate">
                               {bird.hints.size}
                             </p>
@@ -906,14 +875,14 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 })}
               </div>
             </div>
-          </div>
-        )}
+          </>}
+        </div>
 
         {/* ============================================================== */}
         {/* TAB 2: BIOACÚSTICA "ESCUCHA EL CANTO" (21 ARCHIVOS .MP3 REALES) */}
         {/* ============================================================== */}
-        {activeTab === 'audio' && (
-          <div className="pb-safe min-h-0 flex-1 overflow-y-auto p-3.5 space-y-3">
+        <div id="bird-panel-audio" role="tabpanel" aria-labelledby="bird-tab-audio" hidden={activeTab !== 'audio'} tabIndex={0} className="pb-safe min-h-0 flex-1 overflow-y-auto p-3.5 space-y-3">
+          {activeTab === 'audio' && <>
             {/* Lámina Oficial Bioacústica sin recortes (min-h 240px + object-contain) */}
             <div className="rounded-2xl overflow-hidden border border-teal-400/80 bg-[#E8FAF6] p-2 shadow-lg flex items-center justify-center min-h-[240px]">
               <img
@@ -1087,25 +1056,25 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </div>
               )}
             </div>
-          </div>
-        )}
+          </>}
+        </div>
 
         {/* ============================================================== */}
         {/* TAB 3: DIARIO DE CAMPO (PASO 13) */}
         {/* ============================================================== */}
-        {activeTab === 'journal' && (
-          <div className="pb-safe min-h-0 flex-1 overflow-y-auto p-3.5 space-y-3">
+        <div id="bird-panel-journal" role="tabpanel" aria-labelledby="bird-tab-journal" hidden={activeTab !== 'journal'} tabIndex={0} className="pb-safe min-h-0 flex-1 overflow-y-auto p-3.5 space-y-3">
+          {activeTab === 'journal' && <>
             <div className="rounded-2xl overflow-hidden border border-amber-400/80 bg-[#E8FAF6] p-2 shadow-xl flex items-center justify-center min-h-[240px]">
               <img src="/assets/aistudio/Toucan_writing_adventure_diary_9f3bf558.jpg" alt="Diario de Aventuras Oficial" className="w-full h-[240px] object-contain object-top rounded-xl" />
             </div>
             <JournalPanel profile={playerProfile} onRegister={() => handleOpenJournalForm(CATALOG_BIRDS_DATA[5])} onOpenDrive={onOpenDrive} />
-          </div>
-        )}
+          </>}
+        </div>
         {/* ============================================================== */}
         {/* TAB 4: TRIVIA DE LAS YUNGAS (5 PREGUNTAS) */}
         {/* ============================================================== */}
-        {activeTab === 'trivia' && (
-          <div className="pb-safe min-h-0 flex-1 overflow-y-auto p-3.5 space-y-3">
+        <div id="bird-panel-trivia" role="tabpanel" aria-labelledby="bird-tab-trivia" hidden={activeTab !== 'trivia'} tabIndex={0} className="pb-safe min-h-0 flex-1 overflow-y-auto p-3.5 space-y-3">
+          {activeTab === 'trivia' && <>
             <div className="ui-card bg-surface-950 rounded-2xl p-3 border border-teal-900/50">
               <div className="flex items-center justify-between text-xs mb-1.5 font-bold">
                 <span className="text-teal-300">PREGUNTA {currentQuestionIdx + 1} DE {TRIVIA_QUESTIONS.length}</span>
@@ -1124,7 +1093,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 <div className="w-16 h-16 rounded-full bg-amber-400 mx-auto flex items-center justify-center text-slate-950 shadow-lg">
                   <Award aria-hidden="true" className="w-9 h-9" />
                 </div>
-                <h4 className="text-lg font-bold text-white">¡Cuestionario Completado!</h4>
+                <h3 className="text-lg font-bold text-white">¡Cuestionario Completado!</h3>
                 <p className="text-xs text-teal-200">
                   Has respondido correctamente las preguntas sobre la reserva y la avifauna de las Yungas.
                 </p>
@@ -1156,9 +1125,9 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
               </div>
             ) : (
               <div className="ui-card bg-surface-950 rounded-2xl p-4 border border-teal-800/60 space-y-3">
-                <h4 className="text-sm font-bold text-white leading-snug">
+                <h3 className="text-sm font-bold text-white leading-snug">
                   {currentQ.question}
-                </h4>
+                </h3>
 
                 <div className="space-y-2">
                   {currentQ.options.map((opt, idx) => {
@@ -1249,8 +1218,8 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </div>
               </div>
             )}
-          </div>
-        )}
+          </>}
+        </div>
 
         {/* ============================================================== */}
         {/* SUBMODAL 1: JUEGO "SILUETA MISTERIOSA" */}
@@ -1263,9 +1232,9 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
               <div className="flex items-center gap-2">
                 <span className="text-xl">🕵️</span>
                 <div>
-                  <h4 className="text-xs font-black text-white uppercase tracking-wider">
+                  <h3 className="text-xs font-black text-white uppercase tracking-wider">
                     {tx('SILUETA MISTERIOSA', 'MYSTERY SILHOUETTE')} #{localizedSilBird.catalogNumber}
-                  </h4>
+                  </h3>
                   <p className="text-[11px] text-teal-300">
                     {tx('Descifra la especie a través de las 4 pistas', 'Decipher the species through the 4 clues')}
                   </p>
@@ -1483,9 +1452,9 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
           <div className="absolute inset-0 z-50 bg-black/90  flex flex-col p-3 animate-fadeIn select-none text-white">
             <div className="flex items-center justify-between pb-2 border-b border-teal-900 shrink-0">
               <div>
-                <h4 className="text-xs font-black text-white uppercase tracking-wider">
+                <h3 className="text-xs font-black text-white uppercase tracking-wider">
                   {tx('FICHA TÉCNICA', 'TECHNICAL SHEET')} · #{localizedInspBird.catalogNumber}
-                </h4>
+                </h3>
                 <p className="text-[11px] text-teal-300 font-serif italic">
                   {localizedInspBird.scientificName}
                 </p>
@@ -1662,9 +1631,9 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
           <div className="absolute inset-0 z-50 bg-black/90  flex flex-col p-3 animate-fadeIn select-none text-white">
             <div className="flex items-center justify-between pb-2 border-b border-teal-900 shrink-0">
               <div>
-                <h4 className="text-xs font-black text-white uppercase tracking-wider">
+                <h3 className="text-xs font-black text-white uppercase tracking-wider">
                   {tx('REGISTRO CIENTÍFICO (4 TOQUES)', 'SCIENTIFIC LOG (4 TAPS)')}
-                </h4>
+                </h3>
                 <p className="text-[11px] text-teal-300 font-bold">
                   {journalModalBird.commonName}
                 </p>

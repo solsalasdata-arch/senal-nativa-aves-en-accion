@@ -22,6 +22,7 @@ import { findCatalogBird } from '../data/birdsData';
 import { CatalogBird, PlayerProfile } from '../types/game';
 import type { IdentifyBirdResult } from '../../api/identify-bird';
 import { ToucanMindARViewer } from './ToucanMindARViewer';
+import { CloudRecognitionConsent, hasCloudRecognitionConsent, rememberCloudRecognitionConsent } from './CloudRecognitionConsent';
 import type { MindARActionResult } from '../utils/mindarProgress';
 import { Button, ModalHeader } from './ui';
 import { useModalEscape } from './ui/useModalEscape';
@@ -115,7 +116,8 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
   onOpenQuizConsignas
 }) => {
   // The XR viewer identifies the species from the camera image: null until a catalog bird is recognised
-  const [arMode, setArMode] = useState<'checking' | 'ar' | 'legacy'>('checking');
+  const [arMode, setArMode] = useState<'checking' | 'ar' | 'consent' | 'legacy'>('checking');
+  const cloudAllowed = useRef(false);
   const [detectedBird, setDetectedBird] = useState<CatalogBird | null>(null);
   const [scanState, setScanState] = useState<ScanState>('scanning');
   const [scanErrorDetail, setScanErrorDetail] = useState<string | null>(null);
@@ -222,11 +224,12 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
   };
 
   const runScanAttempt = (scanId: number, attempt: number, missingFrames: number) => {
+    if (!cloudAllowed.current) return;
     const delay = missingFrames > 0 ? 500 : attempt === 1 ? 900 : 2500;
     scanTimerRef.current = window.setTimeout(async () => {
       scanTimerRef.current = null;
       const frame = await captureFrameForIdentification();
-      if (scanIdRef.current !== scanId) return;
+      if (!cloudAllowed.current || scanIdRef.current !== scanId) return;
       if (!frame) {
         // Nothing to look at yet: wait while the camera is opening, otherwise ask for it
         if (missingFrames < (cameraStartingRef.current ? 12 : 2)) runScanAttempt(scanId, attempt, missingFrames + 1);
@@ -306,6 +309,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
   };
 
   const startScan = () => {
+    if (!cloudAllowed.current) return;
     clearScanTimer();
     setScanErrorDetail(null);
     stopSong();
@@ -363,6 +367,18 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
     }
   };
 
+  const openCloudScanner = () => {
+    cloudAllowed.current = true;
+    let tutorialSeen = false;
+    try {
+      tutorialSeen = window.localStorage.getItem(XR_TUTORIAL_SEEN_KEY) === '1';
+    } catch {}
+    setArMode('legacy');
+    setShowTutorial(!tutorialSeen);
+    startCamera('environment');
+    if (tutorialSeen) startScan();
+  };
+
   useEffect(() => {
     let cancelled = false;
     const controller = new AbortController();
@@ -379,25 +395,10 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
           stopCamera();
           setShowTutorial(false);
           setArMode('ar');
-        } else {
-          setArMode('legacy');
-          startCamera('environment');
-          if (tutorialSeen) startScan();
-        }
+        } else if (hasCloudRecognitionConsent()) {
+          openCloudScanner();
+        } else setArMode('consent');
       });
-      let tutorialSeen = false;
-      try {
-        tutorialSeen = window.localStorage.getItem(XR_TUTORIAL_SEEN_KEY) === '1';
-      } catch {
-        // storage unavailable: show the tutorial
-      }
-      if (tutorialSeen) {
-        // Identification starts only if AR assets are unavailable (legacy fallback).
-      } else {
-        setDetectedBird(null);
-        setScanState('scanning');
-        setShowTutorial(true);
-      }
     } else {
       setArMode('checking');
       stopCamera();
@@ -412,6 +413,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
     }
     return () => {
       cancelled = true;
+      cloudAllowed.current = false;
       window.clearTimeout(readinessTimeout);
       controller.abort();
       clearScanTimer();
@@ -460,6 +462,7 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
 
   const { tx } = useLanguage();
   const checkingRef = useModalEscape(isOpen && arMode === 'checking', onClose);
+  const consentRef = useModalEscape(isOpen && arMode === 'consent', onClose);
   const dialogRef = useModalEscape(isOpen && arMode === 'legacy', () => {
     if (photoResult) setPhotoResult(null);
     else if (showTutorial) closeTutorial();
@@ -477,6 +480,10 @@ export const SightingSimulationModal: React.FC<SightingSimulationModalProps> = (
     </div>
   );
   if (arMode === 'ar') return <ToucanMindARViewer onClose={onClose} profile={playerProfile} onRegister={onMindARRegister} onComplete={onMindARComplete} onRetrySave={onMindARRetrySave} onJournal={onMindARJournal} />;
+  if (arMode === 'consent') return <CloudRecognitionConsent dialogRef={consentRef} onDecline={onClose} onAccept={() => {
+    rememberCloudRecognitionConsent();
+    openCloudScanner();
+  }} />;
 
   const toggleBirdSong = () => {
     if (!detectedBird) return;
