@@ -92,6 +92,7 @@ export default function LandingPage() {
           <img
             src="/assets/aves/17-Pava de los yungas.png"
             alt="Pava de Monte Yungueña entre la vegetación de las Yungas"
+            fetchPriority="high"
           />
           <figcaption>
             <span>ENCUENTRO DE CAMPO · 01</span>
@@ -202,6 +203,7 @@ export default function LandingPage() {
                   src={bird.image}
                   alt={`${bird.name} entre las ramas`}
                   loading="lazy"
+                  decoding="async"
                 />
                 <figcaption>FIG. 0{i + 1}</figcaption>
               </figure>

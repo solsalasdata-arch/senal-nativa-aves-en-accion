@@ -484,12 +484,17 @@ test('bird guide can save an observation from an unlocked technical sheet and ca
   }));
   env.cleanup.push(guide.unmount);
   const click = (text: string) => actionByText(guide.update(), text)();
-  await click('#001');
+  assert.match(renderToStaticMarkup(guide.update()), /<button[^>]*>[^<]*<span[^>]*>Abrir ficha de Chingolo/);
+  await click('Abrir ficha de Chingolo');
   assert.match(renderToStaticMarkup(guide.update()), /FICHA TÉCNICA.*Chingolo/s);
+  assert.match(renderToStaticMarkup(guide.update()), /role="dialog" aria-modal="true" aria-labelledby="bird-sheet-title"/);
+  assert.match(renderToStaticMarkup(guide.update()), /<div inert=""/);
   await click('Registrar en Diario de Campo (4 Toques)');
+  assert.match(renderToStaticMarkup(guide.update()), /role="dialog" aria-modal="true" aria-labelledby="bird-observation-title"/);
+  assert.doesNotMatch(renderToStaticMarkup(guide.update()), /id="bird-sheet-title"/);
   await click('Alimentándose');
   await click('Guardar observación');
-  assert.match(renderToStaticMarkup(guide.update()), /No se pudo guardar/);
+  assert.match(renderToStaticMarkup(guide.update()), /aria-labelledby="bird-observation-title".*No se pudo guardar/s);
   assert.equal(inputs.length, 1);
   assert.match(renderToStaticMarkup(guide.update()), /REGISTRO CIENTÍFICO/);
   saveOK = true;
@@ -499,6 +504,18 @@ test('bird guide can save an observation from an unlocked technical sheet and ca
     source: 'field', speciesId: bird.id, behavior: 'Alimentándose', evidence: 'declared',
   });
   assert.doesNotMatch(renderToStaticMarkup(guide.update()), /REGISTRO CIENTÍFICO/);
+  assert.doesNotMatch(renderToStaticMarkup(guide.update()), /<div inert=""/);
+});
+
+test('locked birds have a named keyboard action that opens a separate silhouette dialog', async t => {
+  const env = browser(t);
+  const guide = mount(() => TriviaAndBirdGuideModal(guideProps));
+  env.cleanup.push(guide.unmount);
+  const html = renderToStaticMarkup(guide.update());
+  assert.match(html, /<button[^>]*>[^<]*<span[^>]*>Resolver silueta #002/);
+  await actionByText(guide.update(), 'Resolver silueta #002')();
+  assert.match(renderToStaticMarkup(guide.update()), /role="dialog" aria-modal="true" aria-labelledby="bird-silhouette-title"/);
+  assert.match(renderToStaticMarkup(guide.update()), /SILUETA MISTERIOSA.*#002/s);
 });
 
 test('audio challenge only grants points for a correct answer and stops the recording on close', async t => {
