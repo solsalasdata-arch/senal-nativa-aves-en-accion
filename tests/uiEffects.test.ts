@@ -17,7 +17,7 @@ type Render = () => ReactNode | Promise<ReactNode>;
 const matches = (a: Deps | undefined, b: Deps | undefined) => a && b &&
   a.length === b.length && a.every((value, i) => Object.is(value, b[i]));
 
-function mount(render: Render) {
+function mount(render: Render, commit?: (tree: ReactNode) => void) {
   const cells = new Map<number, unknown>();
   const effects = new Map<number, { deps: Deps | undefined; cleanup?: Cleanup | void }>();
   let cursor = 0;
@@ -57,6 +57,7 @@ function mount(render: Render) {
       Object.assign(globalThis, { testUIHooks: hooks });
       const tree = render();
       assert.ok(!(tree instanceof Promise), 'fixture only supports synchronous renders');
+      commit?.(tree);
       afterCommit.forEach(effect => effect());
       return tree;
     },
@@ -157,7 +158,7 @@ function browser(t: TestContext) {
     }
   });
   return {
-    storage, timers, confirms, cleanup, accept: (value: boolean) => { accepted = value; },
+    window, storage, timers, confirms, cleanup, accept: (value: boolean) => { accepted = value; },
     runTimer() {
       const pending = timers.entries().next().value;
       assert.ok(pending, 'No scheduled timer to run');
@@ -484,12 +485,17 @@ test('bird guide can save an observation from an unlocked technical sheet and ca
   }));
   env.cleanup.push(guide.unmount);
   const click = (text: string) => actionByText(guide.update(), text)();
-  await click('#001');
+  assert.match(renderToStaticMarkup(guide.update()), /<button[^>]*>[^<]*<span[^>]*>Abrir ficha de Chingolo/);
+  await click('Abrir ficha de Chingolo');
   assert.match(renderToStaticMarkup(guide.update()), /FICHA TÉCNICA.*Chingolo/s);
+  assert.match(renderToStaticMarkup(guide.update()), /role="dialog" aria-modal="true" aria-labelledby="bird-sheet-title"/);
+  assert.match(renderToStaticMarkup(guide.update()), /<div inert=""/);
   await click('Registrar en Diario de Campo (4 Toques)');
+  assert.match(renderToStaticMarkup(guide.update()), /role="dialog" aria-modal="true" aria-labelledby="bird-observation-title"/);
+  assert.doesNotMatch(renderToStaticMarkup(guide.update()), /id="bird-sheet-title"/);
   await click('Alimentándose');
   await click('Guardar observación');
-  assert.match(renderToStaticMarkup(guide.update()), /No se pudo guardar/);
+  assert.match(renderToStaticMarkup(guide.update()), /aria-labelledby="bird-observation-title".*No se pudo guardar/s);
   assert.equal(inputs.length, 1);
   assert.match(renderToStaticMarkup(guide.update()), /REGISTRO CIENTÍFICO/);
   saveOK = true;
@@ -499,6 +505,74 @@ test('bird guide can save an observation from an unlocked technical sheet and ca
     source: 'field', speciesId: bird.id, behavior: 'Alimentándose', evidence: 'declared',
   });
   assert.doesNotMatch(renderToStaticMarkup(guide.update()), /REGISTRO CIENTÍFICO/);
+  assert.doesNotMatch(renderToStaticMarkup(guide.update()), /<div inert=""/);
+});
+
+test('locked birds have a named keyboard action that opens a separate silhouette dialog', async t => {
+  const env = browser(t);
+  const guide = mount(() => TriviaAndBirdGuideModal(guideProps));
+  env.cleanup.push(guide.unmount);
+  const html = renderToStaticMarkup(guide.update());
+  assert.match(html, /<button[^>]*>[^<]*<span[^>]*>Resolver silueta #002/);
+  await actionByText(guide.update(), 'Resolver silueta #002')();
+  assert.match(renderToStaticMarkup(guide.update()), /role="dialog" aria-modal="true" aria-labelledby="bird-silhouette-title"/);
+  assert.match(renderToStaticMarkup(guide.update()), /SILUETA MISTERIOSA.*#002/s);
+});
+
+test('Escape from an observation opened through a species sheet returns focus to the original card', async t => {
+  const env = browser(t);
+  const doc = { activeElement: null as unknown };
+  const control = () => {
+    const element = { isConnected: true, tabIndex: 0, matches: () => false, closest: () => null,
+      getClientRects: () => [1], focus: () => { doc.activeElement = element; } };
+    return element;
+  };
+  const catalogClose = control(), card = control(), sheetClose = control(), observationClose = control();
+  const subdialogs = ['bird-sheet-title', 'bird-observation-title'];
+  const active = new Set<object>();
+  let title = '';
+  const focusCard = card.focus;
+  card.focus = () => { if (!title) focusCard(); };
+  const guide = mount(() => TriviaAndBirdGuideModal({
+    ...guideProps, playerProfile: { ...props.playerProfile, unlockedSilhouettes: [CATALOG_BIRDS_DATA[0].id] },
+  }), tree => {
+    title = '';
+    const current = new Set<object>();
+    for (const id of ['bird-guide-title', ...subdialogs]) {
+      type DialogProps = NodeProps & { ref: { current: unknown }; 'aria-labelledby': string };
+      const dialog = find(tree, node => (node.props as DialogProps)['aria-labelledby'] === id);
+      if (!dialog) continue;
+      const ref = (dialog.props as DialogProps).ref;
+      current.add(ref);
+      if (id !== 'bird-guide-title') title = id;
+      ref.current ??= {
+        ...control(), ownerDocument: doc,
+        contains: (element: unknown) => id === 'bird-guide-title' && element !== null,
+        querySelectorAll: () => [id === 'bird-guide-title' ? catalogClose
+          : title === 'bird-sheet-title' ? sheetClose : observationClose],
+        querySelector: () => title === 'bird-sheet-title' ? sheetClose : observationClose,
+      };
+    }
+    for (const ref of active) if (!current.has(ref)) (ref as { current: unknown }).current = null;
+    active.clear();
+    current.forEach(ref => active.add(ref));
+    sheetClose.isConnected = title === 'bird-sheet-title';
+    if (doc.activeElement === sheetClose && !sheetClose.isConnected) doc.activeElement = null;
+  });
+  env.cleanup.push(guide.unmount);
+  const catalog = guide.update();
+  card.focus();
+  await actionByText(catalog, 'Abrir ficha de Chingolo')();
+  const sheet = guide.update();
+  assert.equal(doc.activeElement, sheetClose);
+  await actionByText(sheet, 'Registrar en Diario de Campo (4 Toques)')();
+  guide.update();
+  assert.equal(doc.activeElement, observationClose);
+  const escape = new Event('keydown', { cancelable: true });
+  Object.defineProperty(escape, 'key', { value: 'Escape' });
+  env.window.dispatchEvent(escape);
+  guide.update();
+  assert.equal(doc.activeElement, card);
 });
 
 test('audio challenge only grants points for a correct answer and stops the recording on close', async t => {
