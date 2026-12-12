@@ -15,19 +15,19 @@ const birds = [
   {
     name: "Benteveo",
     scientific: "Pitangus sulphuratus",
-    image: "/assets/aves/7-Benteveo.jpg",
+    image: "/assets/aves/portada-benteveo.webp",
     note: "Una silueta familiar entre las ramas.",
   },
   {
     name: "Tangara sayaca (Celestino)",
     scientific: "Thraupis sayaca",
-    image: "/assets/aves/2-Tangara sacaya.jpg",
+    image: "/assets/aves/portada-tangara.webp",
     note: "El azul resalta entre el follaje.",
   },
   {
     name: "Urraca morada (Urraca criolla)",
     scientific: "Cyanocorax chrysops",
-    image: "/assets/aves/11-Urraca morada.JPG",
+    image: "/assets/aves/portada-urraca.webp",
     note: "Atenta, curiosa y de voz inconfundible.",
   },
 ];
@@ -42,7 +42,7 @@ export default function LandingPage() {
           href="#inicio"
           aria-label="Señal Nativa, inicio"
         >
-          <img src="/assets/aistudio/toucan_waving_cutout.png" alt="" />
+          <img src="/assets/aistudio/portada-logo.webp" alt="" />
           <span>
             SEÑAL NATIVA<small>AVES EN ACCIÓN · JUJUY</small>
           </span>
@@ -90,7 +90,7 @@ export default function LandingPage() {
         </div>
         <figure className="sn-hero-figure">
           <img
-            src="/assets/aves/17-Pava de los yungas.png"
+            src="/assets/aves/portada-pava.webp"
             alt="Pava de Monte Yungueña entre la vegetación de las Yungas"
             fetchPriority="high"
           />
@@ -223,7 +223,7 @@ export default function LandingPage() {
       </main>
       <footer className="sn-footer">
         <a className="sn-brand" href="#inicio">
-          <img src="/assets/aistudio/toucan_waving_cutout.png" alt="" />
+          <img src="/assets/aistudio/portada-logo.webp" alt="" />
           <span>
             SEÑAL NATIVA<small>AVES EN ACCIÓN</small>
           </span>

@@ -266,13 +266,18 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
   const [silhouetteResult, setSilhouetteResult] = useState<'correct' | 'wrong' | null>(null);
 
   // 4-Toques Scientific Field Journal Form
-  const [journalModalBird, setJournalModalBird] = useState<CatalogBird | null>(null);
+  const [journalObservation, setJournalObservation] = useState<{
+    bird?: CatalogBird;
+    chooseSpecies: boolean;
+    selectedStratum?: 'Dosel' | 'Subdosel' | 'Sotobosque' | 'Zona Urbanizada' | 'En Vuelo';
+  } | null>(null);
+  const journalModalBird = journalObservation?.bird;
+  const stratum = journalObservation?.selectedStratum ?? journalModalBird?.stratum ?? 'Subdosel';
   const [journalPhoto, setJournalPhoto] = useState<File | undefined>();
   const [savingJournal, setSavingJournal] = useState(false);
   const journalSaveLock = useRef(false);
   const [behavior, setBehavior] = useState<'Alimentándose' | 'Cantando' | 'En reposo' | 'En vuelo'>('Cantando');
   const [count, setCount] = useState<'1 individuo' | 'Pareja (2)' | 'Bandada (3 o más)'>('1 individuo');
-  const [stratum, setStratum] = useState<'Dosel' | 'Subdosel' | 'Sotobosque' | 'Zona urbanizada' | 'Zona Urbanizada' | 'En vuelo' | 'En Vuelo'>('Subdosel');
   const [weather, setWeather] = useState<'Soleado' | 'Nublado' | 'Llovizna de Yungas'>('Soleado');
   const [selectedTrailPoint, setSelectedTrailPoint] = useState<string>('1º Descanso "Mora Negra" (470 m)');
 
@@ -319,10 +324,10 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
   }, [audioIsPlaying]);
 
   const dialogRef = useModalEscape(isOpen, onClose);
-  const subdialogTitle = journalModalBird ? 'bird-observation-title'
+  const subdialogTitle = journalObservation ? 'bird-observation-title'
     : inspectingBird ? 'bird-sheet-title' : silhouetteGameBird ? 'bird-silhouette-title' : null;
   const subdialogRef = useModalEscape(isOpen && !!subdialogTitle, () => {
-    if (journalModalBird) setJournalModalBird(null);
+    if (journalObservation) setJournalObservation(null);
     else if (inspectingBird) setInspectingBird(null);
     else setSilhouetteGameBird(null);
   });
@@ -399,11 +404,10 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
   };
 
   // Open 4-Toque Field Journal form with automatic active checkpoint detection
-  const handleOpenJournalForm = (bird: CatalogBird) => {
+  const handleOpenJournalForm = (bird?: CatalogBird) => {
     setJournalPhoto(undefined);
     soundManager.playClick();
-    setJournalModalBird(bird);
-    setStratum(bird.stratum);
+    setJournalObservation({ bird, chooseSpecies: !bird });
     const completedIds = playerProfile.completedCheckpoints || [];
     if (completedIds.length > 0) {
       const lastId = completedIds[completedIds.length - 1];
@@ -435,7 +439,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
       }, journalPhoto);
       if (result && !result.saved) { setJournalSavedToast(result.error || SAVE_ERROR); return; }
       soundManager.playSuccess();
-      setJournalModalBird(null);
+      setJournalObservation(null);
       setJournalSavedToast(result ? saveResultMessage(result) : 'Observación guardada en Diario de Campo');
       setTimeout(() => {
         setJournalSavedToast(null);
@@ -1084,7 +1088,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
             <div className="rounded-2xl overflow-hidden border border-amber-400/80 bg-[#E8FAF6] p-2 shadow-xl flex items-center justify-center min-h-[240px]">
               <img src="/assets/aistudio/Toucan_writing_adventure_diary_9f3bf558.jpg" alt="Diario de Aventuras Oficial" loading="lazy" decoding="async" className="w-full h-[240px] object-contain object-top rounded-xl" />
             </div>
-            <JournalPanel profile={playerProfile} onRegister={() => handleOpenJournalForm(CATALOG_BIRDS_DATA[5])} onOpenDrive={onOpenDrive} />
+            <JournalPanel profile={playerProfile} onRegister={() => handleOpenJournalForm()} onOpenDrive={onOpenDrive} />
           </>}
         </div>
         {/* ============================================================== */}
@@ -1112,7 +1116,9 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 </div>
                 <h3 className="text-lg font-bold text-white">¡Cuestionario Completado!</h3>
                 <p className="text-xs text-teal-200">
-                  Has respondido correctamente las preguntas sobre la reserva y la avifauna de las Yungas.
+                  {questionsAnsweredCount >= TRIVIA_QUESTIONS.length
+                    ? tx('Ya acertaste todas las preguntas sobre la reserva y sus aves.', 'You have answered every question about the reserve and its birds correctly.')
+                    : tx('Terminaste la ronda. Podés repasar la trivia para sumar los aciertos que faltan.', 'You finished the round. Play again to answer the remaining questions correctly.')}
                 </p>
                 <div className="text-sm font-bold text-amber-300">
                   Aciertos acumulados: {questionsAnsweredCount}/5
@@ -1647,7 +1653,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
         {/* ============================================================== */}
         {/* SUBMODAL 3: FORMULARIO CIENTÍFICO DE 4 TOQUES */}
         {/* ============================================================== */}
-        {journalModalBird && (
+        {journalObservation && (
           <>
             <div className="flex items-center justify-between pb-2 border-b border-teal-900 shrink-0">
               <div>
@@ -1655,13 +1661,13 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                   {tx('REGISTRO CIENTÍFICO (4 TOQUES)', 'SCIENTIFIC LOG (4 TAPS)')}
                 </h3>
                 <p className="text-[11px] text-teal-300 font-bold">
-                  {journalModalBird.commonName}
+                  {journalModalBird?.commonName}
                 </p>
               </div>
               <button type="button" aria-label="Cerrar"
                 onClick={() => {
                   soundManager.playClick();
-                  setJournalModalBird(null);
+                  setJournalObservation(null);
                 }}
                 className="min-h-11 min-w-11 w-7 h-7 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center"
               >
@@ -1670,6 +1676,20 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
             </div>
 
             <div className="pb-safe min-h-0 flex-1 overflow-y-auto py-2 space-y-2.5">
+              {journalObservation.chooseSpecies && (
+                <label htmlFor="observation-species" className="block text-xs font-bold text-teal-200">
+                  {tx('Especie observada', 'Observed species')}
+                  <select id="observation-species" value={journalModalBird?.id ?? ''} disabled={savingJournal}
+                    className="mt-1 min-h-11 w-full rounded-lg border border-slate-700 bg-surface-900 p-2 text-white"
+                    onChange={event => {
+                      const bird = allCatalogBirds.find(candidate => candidate.id === event.target.value);
+                      setJournalObservation(current => current && { ...current, bird });
+                    }}>
+                    <option value="">{tx('Elegí una especie', 'Choose a species')}</option>
+                    {allCatalogBirds.map(bird => <option key={bird.id} value={bird.id}>{bird.commonName}</option>)}
+                  </select>
+                </label>
+              )}
               {/* Auto Metadata: Fecha, Hora y Punto del Sendero */}
               <div className="p-2.5 rounded-xl bg-surface-950 border border-teal-900 text-[11px] space-y-1">
                 <div className="flex items-center justify-between text-slate-400">
@@ -1744,7 +1764,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                         soundManager.playClick();
                         setCount(c);
                       }}
-                      className={`min-h-11 min-w-11 p-2 rounded-xl font-bold border transition-all text-center leading-tight ${
+                      className={`min-h-11 min-w-11 break-words p-2 rounded-xl font-bold border transition-all text-center leading-tight ${
                         count === c
                           ? 'bg-emerald-600 text-white border-emerald-300 shadow'
                           : 'bg-surface-950 text-slate-300 border-slate-800 hover:border-emerald-700'
@@ -1771,7 +1791,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                       key={st}
                       onClick={() => {
                         soundManager.playClick();
-                        setStratum(st);
+                        setJournalObservation(current => current && { ...current, selectedStratum: st });
                       }}
                       className={`min-h-11 min-w-11 p-1.5 rounded-xl font-bold border transition-all text-center ${
                         stratum === st
@@ -1838,7 +1858,7 @@ export const TriviaAndBirdGuideModal: React.FC<TriviaAndBirdGuideModalProps> = (
                 {journalFeedback}
                 <button type="button"
                   onClick={handleSaveJournalEntry}
-                  disabled={savingJournal}
+                  disabled={!journalModalBird || savingJournal}
                   className="min-h-11 min-w-11 w-full py-3.5 rounded-2xl game-btn-orange text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl"
                 >
                   <Check aria-hidden="true" className="w-4 h-4 text-amber-300" />

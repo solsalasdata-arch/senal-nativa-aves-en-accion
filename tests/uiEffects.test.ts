@@ -455,6 +455,9 @@ test('trivia reports incorrect answers without credit, retries failed saves, the
     await click(index < TRIVIA_QUESTIONS.length - 1 ? 'SIGUIENTE PREGUNTA' : 'VER RESULTADOS FINALES');
   }
   assert.match(element(), /Cuestionario Completado/);
+  assert.match(element(), /Aciertos acumulados: 4\/5/);
+  assert.match(element(), /Podés repasar la trivia/);
+  assert.doesNotMatch(element(), /Has respondido correctamente las preguntas/);
   await click('Repasar Trivia');
   assert.match(element(), /PREGUNTA 1 DE 5/);
 });
@@ -517,6 +520,50 @@ test('locked birds have a named keyboard action that opens a separate silhouette
   await actionByText(guide.update(), 'Resolver silueta #002')();
   assert.match(renderToStaticMarkup(guide.update()), /role="dialog" aria-modal="true" aria-labelledby="bird-silhouette-title"/);
   assert.match(renderToStaticMarkup(guide.update()), /SILUETA MISTERIOSA.*#002/s);
+});
+
+test('registering from the journal requires choosing the observed species', async t => {
+  const env = browser(t);
+  const entries: unknown[] = [];
+  const guide = mount(() => TriviaAndBirdGuideModal({
+    ...guideProps, initialTab: 'journal', onAddJournalEntry: entry => { entries.push(entry); },
+  }));
+  env.cleanup.push(guide.unmount);
+  guide.update();
+  type RegisterProps = NodeProps & { onRegister: () => void };
+  const journal = find(guide.update(), node => typeof (node.props as RegisterProps).onRegister === 'function');
+  assert.ok(journal);
+  (journal.props as RegisterProps).onRegister();
+  const form = guide.update();
+  assert.match(renderToStaticMarkup(form), /<option value=""[^>]*selected="">Elegí una especie/);
+  assert.match(renderToStaticMarkup(form), /<button[^>]*disabled=""[^>]*>.*Guardar observación/s);
+  await actionByText(form, 'Guardar observación')();
+  assert.deepEqual(entries, []);
+  type SpeciesProps = NodeProps & { id: string; onChange: (event: { target: { value: string } }) => void };
+  const species = find(form, node => node.type === 'select' && (node.props as SpeciesProps).id === 'observation-species');
+  assert.ok(species);
+  const bird = CATALOG_BIRDS_DATA[0];
+  (species.props as SpeciesProps).onChange({ target: { value: bird.id } });
+  await actionByText(guide.update(), 'Guardar observación')();
+  assert.partialDeepStrictEqual(entries, [{ speciesId: bird.id, birdName: bird.commonName, stratum: bird.stratum }]);
+
+  (journal.props as RegisterProps).onRegister();
+  await actionByText(guide.update(), 'En Vuelo')();
+  const otherBird = CATALOG_BIRDS_DATA[1];
+  for (const chosen of [bird, otherBird]) {
+    const picker = find(guide.update(), node => node.type === 'select' && (node.props as SpeciesProps).id === 'observation-species');
+    assert.ok(picker);
+    (picker.props as SpeciesProps).onChange({ target: { value: chosen.id } });
+  }
+  await actionByText(guide.update(), 'Guardar observación')();
+  assert.partialDeepStrictEqual(entries.at(-1), { speciesId: otherBird.id, stratum: 'En Vuelo' });
+
+  (journal.props as RegisterProps).onRegister();
+  const freshPicker = find(guide.update(), node => node.type === 'select' && (node.props as SpeciesProps).id === 'observation-species');
+  assert.ok(freshPicker);
+  (freshPicker.props as SpeciesProps).onChange({ target: { value: bird.id } });
+  await actionByText(guide.update(), 'Guardar observación')();
+  assert.partialDeepStrictEqual(entries.at(-1), { speciesId: bird.id, stratum: bird.stratum });
 });
 
 test('Escape from an observation opened through a species sheet returns focus to the original card', async t => {

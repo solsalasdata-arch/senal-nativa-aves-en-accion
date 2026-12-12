@@ -15,6 +15,7 @@ const profile = createDefaultProfile('Ana');
 
 test('skip link is keyboard-visible and points to the focusable main landmark', () => {
   assert.match(renderToStaticMarkup(React.createElement(SkipToContent)), /href="#contenido-principal">Saltar al contenido principal<\/a>/);
+  assert.match(renderToStaticMarkup(React.createElement(SkipToContent, { label: 'Skip to main content' })), />Skip to main content<\/a>/);
   const landing = readFileSync(new URL('../src/LandingPage.tsx', import.meta.url), 'utf8');
   assert.match(landing, /<SkipToContent \/>[\s\S]*<header[\s\S]*<nav[\s\S]*<\/header>[\s\S]*<main id="contenido-principal" tabIndex=\{-1\}/);
   const levels = [...landing.matchAll(/<h([1-6])[\s>]/g)].map(([, level]) => Number(level));

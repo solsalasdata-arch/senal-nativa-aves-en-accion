@@ -15,7 +15,7 @@ import { SquadsAndSeasonsModal } from './components/SquadsAndSeasonsModal';
 import { MiroFlowAndAvatarModal } from './components/MiroFlowAndAvatarModal';
 import { usePlayerProfiles } from './hooks/usePlayerProfiles';
 import { soundManager } from './utils/audio';
-import { LanguageProvider } from './utils/i18n';
+import { LanguageProvider, useLanguage } from './utils/i18n';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { getReturningProfile } from './utils/welcome';
 import { savePendingStationToken, readPendingStationToken, clearPendingStationToken } from './utils/stationProgress';
@@ -25,6 +25,11 @@ import { useModalEscape } from './components/ui/useModalEscape';
 import { SkipToContent } from './components/SkipToContent';
 
 type ScreenId = 'screen1' | 'screen2' | 'screen3' | 'screen4';
+
+function LocalizedSkipToContent() {
+  const { tx } = useLanguage();
+  return <SkipToContent label={tx('Saltar al contenido principal', 'Skip to main content')} />;
+}
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenId>('screen1');
@@ -207,7 +212,7 @@ export default function App() {
 
   return (
     <LanguageProvider>
-      <SkipToContent />
+      <LocalizedSkipToContent />
       <div className="flex h-[100dvh] w-full items-start justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-[#07241E] to-slate-950 p-0 select-none sm:h-auto sm:min-h-screen sm:items-center sm:p-4">
         {/* On mobile, the parent and the app share the same dynamic viewport height.
             Using min-h-screen (100vh) here would vertically center a 100dvh child
