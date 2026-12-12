@@ -347,7 +347,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="FOTO CON TU AVE COMPAÑERA" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="companion-photo-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       {/* Hidden Canvas & Native Mobile Camera Input Fallback */}
       <canvas ref={canvasRef} className="hidden" />
       <input
@@ -361,7 +361,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
 
       <div className="relative flex h-[100dvh] w-full flex-col overflow-y-auto [&>*]:shrink-0 bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Top Header */}
-        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title="FOTO CON TU AVE COMPAÑERA" subtitle={`Cámara ${facingMode === 'user' ? 'Frontal (Selfie)' : 'Trasera (Sendero)'} · Sin Flash`} icon={<Camera aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="companion-photo-title" title="FOTO CON TU AVE COMPAÑERA" subtitle={`Cámara ${facingMode === 'user' ? 'Frontal (Selfie)' : 'Trasera (Sendero)'} · Sin Flash`} icon={<Camera aria-hidden="true" className="h-5 w-5" />} onClose={() => {
               soundManager.playClick();
               stopCamera();
               onClose();
@@ -369,7 +369,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
 
         {/* Environmental Care Warning Banner */}
         <div className="bg-amber-950/90 border-b border-amber-600/40 px-3 py-1.5 flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
+          <ShieldAlert aria-hidden="true" className="w-4 h-4 text-amber-400 shrink-0" />
           <div className="text-[11px] leading-tight text-amber-200">
             <span className="font-bold text-amber-300">Flash OFF obligatorio:</span> Cuida la fauna de las Yungas.
           </div>
@@ -385,7 +385,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
                 className="max-h-[250px] rounded-2xl border border-amber-400 shadow-xl object-contain"
               />
               <div className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-300 font-bold">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-emerald-400" />
                 <span>¡Foto guardada en tu perfil y Diario de Campo!</span>
               </div>
             </div>
@@ -440,7 +440,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
                   className="min-h-11 min-w-11 px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] border border-slate-900 shadow-lg flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                   title="Alternar entre cámara frontal y trasera"
                 >
-                  <RefreshCw className="w-3 h-3 stroke-[2.5]" />
+                  <RefreshCw aria-hidden="true" className="w-3 h-3 stroke-[2.5]" />
                   <span>🔄 Girar Cámara ({facingMode === 'user' ? 'Frontal' : 'Trasera'})</span>
                 </button>
               </div>
@@ -473,7 +473,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
           {!capturedPhoto && (!useRealCamera || cameraError) && (
             <div className="absolute bottom-2.5 left-2.5 z-20 max-w-[56%] space-y-1">
               {cameraError && (
-                <div className="bg-surface-950 text-amber-300 text-[11px] p-1.5 rounded-lg border border-amber-500/50 leading-tight">
+                <div role="alert" className="bg-surface-950 text-amber-300 text-[11px] p-1.5 rounded-lg border border-amber-500/50 leading-tight">
                   {cameraError}
                 </div>
               )}
@@ -483,7 +483,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
                   onClick={() => startCamera(facingMode)}
                   className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-[11px] border border-teal-300 shadow-lg flex items-center gap-1 cursor-pointer"
                 >
-                  <Camera className="w-3.5 h-3.5 shrink-0" />
+                  <Camera aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
                   <span>📷 Activar Cámara en Vivo</span>
                 </button>
                 <button
@@ -491,7 +491,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
                   onClick={() => fileInputRef.current?.click()}
                   className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] border border-slate-900 shadow-lg flex items-center gap-1 cursor-pointer"
                 >
-                  <Upload className="w-3.5 h-3.5 shrink-0" />
+                  <Upload aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
                   <span>📱 Usar Cámara del Teléfono</span>
                 </button>
               </div>
@@ -509,7 +509,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
                 onClick={() => fileInputRef.current?.click()}
                 className="min-h-11 min-w-11 text-[11px] text-amber-300 underline hover:text-amber-200 flex items-center gap-1 cursor-pointer"
               >
-                <Camera className="w-3 h-3" />
+                <Camera aria-hidden="true" className="w-3 h-3" />
                 <span>Abrir Cámara Nativa del Celular</span>
               </button>
             </div>
@@ -537,7 +537,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
                       <div className="text-[11px] font-bold text-white truncate">{bird.name}</div>
                       <div className="text-[11px] text-teal-300/90 truncate">{bird.badge}</div>
                     </div>
-                    {isSelected && <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />}
+                    {isSelected && <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-amber-400 shrink-0" />}
                   </button>
                 );
               })}
@@ -549,7 +549,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
         {(saving || saveResult) && <p role={saveResult?.saved === false ? 'alert' : 'status'} className="px-3 py-2 text-xs text-white">
           {saving ? 'Guardando…' : saveResultMessage(saveResult!)}
         </p>}
-        {capturedPhoto && saveResult?.saved === false && <button disabled={saving} onClick={() => persistCapture(capturedPhoto)} className="min-h-11 text-amber-200">Reintentar guardar</button>}
+        {capturedPhoto && saveResult?.saved === false && <button type="button" disabled={saving} onClick={() => persistCapture(capturedPhoto)} className="min-h-11 text-amber-200">Reintentar guardar</button>}
         {/* Bottom Shutter Action Bar */}
         <div className="pb-safe p-3 bg-surface-950 border-t border-teal-900/80 flex items-center justify-between gap-2">
           {capturedPhoto ? (
@@ -571,7 +571,7 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
                 onClick={() => saveResult?.photo && downloadPhoto(saveResult.photo).catch(() => setCameraError('No se pudo descargar la fotografía'))}
                 className="min-h-11 py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold flex items-center gap-1"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download aria-hidden="true" className="w-3.5 h-3.5" />
                 <span>Descargar</span>
               </button>
               <button
@@ -593,9 +593,9 @@ export const PhotoCompanionModal: React.FC<PhotoCompanionModalProps> = ({
               disabled={isCapturing || saving}
               className="min-h-11 min-w-11 w-full py-3 rounded-2xl game-btn-orange flex items-center justify-center gap-2 text-white font-bold text-sm tracking-wide cursor-pointer"
             >
-              <Camera className="w-5 h-5 text-amber-200" />
+              <Camera aria-hidden="true" className="w-5 h-5 text-amber-200" />
               <span>CAPTURAR FOTO CON {selectedCompanion.name.toUpperCase()}</span>
-              <Sparkles className="w-4 h-4 text-amber-200" />
+              <Sparkles aria-hidden="true" className="w-4 h-4 text-amber-200" />
             </button>
           )}
         </div>

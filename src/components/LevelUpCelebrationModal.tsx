@@ -23,10 +23,10 @@ export const LevelUpCelebrationModal: React.FC<LevelUpCelebrationModalProps> = (
   if (!isOpen) return null;
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('¡Insignia de Observador en Ascenso!', 'Rising Observer Badge!')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="level-up-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl pb-safe min-h-0 overflow-y-auto p-4 text-center items-center">
         {/* Close */}
-        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('¡Insignia de Observador en Ascenso!', 'Rising Observer Badge!')} subtitle={tx('Tu progreso en el parque', 'Your progress in the park')} icon={<Award aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="level-up-title" title={tx('¡Insignia de Observador en Ascenso!', 'Rising Observer Badge!')} subtitle={tx('Tu progreso en el parque', 'Your progress in the park')} icon={<Award aria-hidden="true" className="h-5 w-5" />} onClose={() => {
             soundManager.playClick();
             onClose();
           }} /></div>
@@ -39,7 +39,7 @@ export const LevelUpCelebrationModal: React.FC<LevelUpCelebrationModalProps> = (
             className="w-full h-full object-contain object-center bg-forest-950"
           />
           <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-surface-950 border border-amber-400 text-[11px] font-black text-amber-300 flex items-center gap-1 shadow">
-            <Sparkles className="w-3 h-3 text-amber-400" />
+            <Sparkles aria-hidden="true" className="w-3 h-3 text-amber-400" />
             <span>{tx('NIVEL', 'LEVEL')} {level}</span>
           </div>
         </div>
@@ -60,23 +60,23 @@ export const LevelUpCelebrationModal: React.FC<LevelUpCelebrationModalProps> = (
             {tx('REQUISITOS OFICIALES CUMPLIDOS:', 'OFFICIAL REQUIREMENTS MET:')}
           </div>
           <div className="flex items-center gap-2 text-emerald-300 text-[11px] font-bold">
-            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Check aria-hidden="true" className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{tx('1 Avistamiento con prismáticos completado', '1 Binocular sighting completed')}</span>
           </div>
           <div className="flex items-center gap-2 text-emerald-300 text-[11px] font-bold">
-            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Check aria-hidden="true" className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{tx('5 Preguntas de biodiversidad respondidas', '5 Biodiversity questions answered')}</span>
           </div>
         </div>
 
-        <button
+        <button type="button"
           onClick={() => {
             soundManager.playClick();
             onClose();
           }}
           className="min-h-11 min-w-11 w-full py-3 rounded-2xl game-btn-orange text-white text-xs font-black uppercase tracking-wider shadow-lg flex items-center justify-center gap-1.5"
         >
-          <Award className="w-4 h-4 text-amber-200" />
+          <Award aria-hidden="true" className="w-4 h-4 text-amber-200" />
           <span>{tx('CONTINUAR CON EL AVISTAJE', 'CONTINUE SIGHTING')}</span>
         </button>
       </div>

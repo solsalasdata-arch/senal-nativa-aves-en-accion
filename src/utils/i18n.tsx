@@ -66,16 +66,16 @@ export const LanguageSelector: React.FC<{ className?: string }> = ({ className =
   const { lang, toggleLang } = useLanguage();
 
   return (
-    <button
+    <button type="button"
       onClick={(e) => {
         e.stopPropagation();
         toggleLang();
       }}
       className={`h-8 px-2 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-teal-400/60 text-[10px] font-black text-white flex items-center gap-1 shadow-md active:scale-95 transition-all cursor-pointer shrink-0 ${className}`}
       title={lang === 'es' ? 'Cambiar idioma a Inglés / Switch to English' : 'Switch language to Spanish / Cambiar a Español'}
-      aria-label="Language Selector"
+      aria-label={lang === 'es' ? 'Cambiar idioma a inglés' : 'Switch language to Spanish'}
     >
-      <Globe className="w-3 h-3 text-amber-300 shrink-0" />
+      <Globe aria-hidden="true" className="w-3 h-3 text-amber-300 shrink-0" />
       <span className={lang === 'es' ? 'text-amber-300 underline' : 'text-slate-400'}>ES</span>
       <span className="text-teal-500">/</span>
       <span className={lang === 'en' ? 'text-amber-300 underline' : 'text-slate-400'}>EN</span>

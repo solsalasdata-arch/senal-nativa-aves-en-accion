@@ -102,10 +102,10 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
   };
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('5 CONSIGNAS DEL TUCÁN', '5 TOUCAN QUESTIONS')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="toucan-quiz-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
-        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('5 CONSIGNAS DEL TUCÁN', '5 TOUCAN QUESTIONS')} subtitle={tx('Biodiversidad de la Reserva Barón Schuel', 'Biodiversity of Barón Schuel Reserve')} icon={<HelpCircle aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="toucan-quiz-title" title={tx('5 CONSIGNAS DEL TUCÁN', '5 TOUCAN QUESTIONS')} subtitle={tx('Biodiversidad de la Reserva Barón Schuel', 'Biodiversity of Barón Schuel Reserve')} icon={<HelpCircle aria-hidden="true" className="h-5 w-5" />} onClose={() => {
               soundManager.playClick();
               onClose();
             }} /></div>
@@ -158,7 +158,7 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
                     }
 
                     return (
-                      <button
+                      <button type="button"
                         key={idx}
                         disabled={isAnswerSubmitted}
                         onClick={() => handleSelectOption(idx)}
@@ -185,12 +185,12 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
                     <div className="flex items-center gap-1.5 font-bold">
                       {selectedOption === currentQ.correctIndex ? (
                         <>
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-emerald-400" />
                           <span>¡EXCELENTE RESPUESTA!</span>
                         </>
                       ) : (
                         <>
-                          <AlertCircle className="w-4 h-4 text-amber-400" />
+                          <AlertCircle aria-hidden="true" className="w-4 h-4 text-amber-400" />
                           <span>GUÍA DE CAMPO SCHUEL:</span>
                         </>
                       )}
@@ -202,7 +202,7 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
                 {/* Actions */}
                 <div className="pt-2">
                   {!isAnswerSubmitted ? (
-                    <button
+                    <button type="button"
                       disabled={selectedOption === null}
                       onClick={handleSubmitAnswer}
                       className={`min-h-11 min-w-11 w-full py-3 rounded-xl font-bold text-xs tracking-wide transition-all ${
@@ -214,12 +214,12 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
                       CONFIRMAR RESPUESTA
                     </button>
                   ) : (
-                    <button
+                    <button type="button"
                       onClick={handleNext}
                       className="min-h-11 min-w-11 w-full py-3 rounded-xl game-btn-mint text-emerald-950 font-black text-xs flex items-center justify-center gap-1.5"
                     >
                       <span>{currentIdx < TUCAN_CONSIGNAS_QUESTIONS.length - 1 ? 'SIGUIENTE CONSIGNA' : 'VER RESULTADO FINAL'}</span>
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight aria-hidden="true" className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -258,7 +258,7 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
               {/* Medalla Dorada Central */}
               <div className="bg-gradient-to-r from-amber-500/20 via-yellow-400/20 to-amber-500/20 border border-amber-400/80 rounded-2xl p-3 flex items-center justify-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-lg shrink-0">
-                  <Award className="w-8 h-8 text-slate-950 stroke-[2.5]" />
+                  <Award aria-hidden="true" className="w-8 h-8 text-slate-950 stroke-[2.5]" />
                 </div>
                 <div className="text-left">
                   <div className="text-xs font-black text-amber-300 uppercase tracking-wide">
@@ -273,17 +273,17 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
               {/* Requisitos Cumplidos */}
               <div className="text-[11px] text-emerald-300 font-semibold space-y-1 text-left bg-surface-900 p-2.5 rounded-xl border border-slate-800">
                 <div className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-emerald-400" />
+                  <Check aria-hidden="true" className="w-4 h-4 text-emerald-400" />
                   <span>1 Avistamiento con prismáticos XR completado (✓)</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-emerald-400" />
+                  <Check aria-hidden="true" className="w-4 h-4 text-emerald-400" />
                   <span>5 de 5 consignas respondidas correctamente (5/5 ✓)</span>
                 </div>
               </div>
 
               {/* Botón: Continuar con el Avistaje */}
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   onClose();
@@ -321,7 +321,7 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
               {/* Pista Educativa de Repaso */}
               <div className="bg-teal-950/70 border border-teal-800/60 rounded-xl p-3 text-left text-xs text-teal-200 space-y-1">
                 <div className="text-[11px] font-bold text-amber-300 uppercase flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
                   <span>PISTA EDUCATIVA PARA REPASAR:</span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-300">
@@ -330,17 +330,17 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
               </div>
 
               {/* Botón Naranja Grande: CONTINUAR CON LA AVENTURA */}
-              <button
+              <button type="button"
                 onClick={handleRestartQuiz}
                 className="min-h-11 min-w-11 w-full py-3 rounded-2xl game-btn-orange text-white text-xs font-black tracking-wide uppercase shadow-lg flex items-center justify-center gap-1.5"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw aria-hidden="true" className="w-4 h-4" />
                 <span>CONTINUAR CON LA AVENTURA (REINTENTAR)</span>
               </button>
 
               {/* Botones Inferiores: MAPAS y AVES */}
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     onClose();
@@ -348,11 +348,11 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
                   }}
                   className="min-h-11 min-w-11 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-200 text-xs font-bold border border-teal-700/60 flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Map className="w-4 h-4 text-teal-400" />
+                  <Map aria-hidden="true" className="w-4 h-4 text-teal-400" />
                   <span>MAPAS</span>
                 </button>
 
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     onClose();
@@ -360,7 +360,7 @@ export const QuizConsignasModal: React.FC<QuizConsignasModalProps> = ({
                   }}
                   className="min-h-11 min-w-11 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 text-xs font-bold border border-amber-700/60 flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Bird className="w-4 h-4 text-amber-400" />
+                  <Bird aria-hidden="true" className="w-4 h-4 text-amber-400" />
                   <span>AVES (GUÍA)</span>
                 </button>
               </div>

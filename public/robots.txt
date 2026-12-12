@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Sitemap: https://senal-nativa-aves-en-accion.vercel.app/sitemap.xml

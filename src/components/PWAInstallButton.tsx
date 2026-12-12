@@ -33,8 +33,8 @@ export const OfflineIndicator: React.FC = () => {
   if (!isOffline) return null;
 
   return (
-    <div className="bg-amber-500 text-slate-950 px-3 py-1 text-[10px] font-black flex items-center justify-center gap-1.5 shadow-md z-50">
-      <WifiOff className="w-3.5 h-3.5 shrink-0" />
+    <div role="status" className="bg-amber-500 text-slate-950 px-3 py-1 text-[10px] font-black flex items-center justify-center gap-1.5 shadow-md z-50">
+      <WifiOff aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
       <span>
         {tx(
           'Modo Sendero Offline Activo · Datos y cantos guardados en tu teléfono',
@@ -95,20 +95,20 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
   return (
     <>
       {compact ? (
-        <button
+        <button type="button"
           onClick={handleInstallClick}
           className="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 game-btn-circle flex items-center justify-center active:scale-95 cursor-pointer shadow-md shrink-0"
           title={tx('Instalar App en el Teléfono (Offline)', 'Install App on Phone (Offline)')}
           aria-label={tx('Instalar App', 'Install App')}
         >
-          <Download className="w-4 h-4 text-slate-950 stroke-[2.5]" />
+          <Download aria-hidden="true" className="w-4 h-4 text-slate-950 stroke-[2.5]" />
         </button>
       ) : (
-        <button
+        <button type="button"
           onClick={handleInstallClick}
           className="w-full p-2.5 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-600 hover:to-emerald-600 text-white text-xs font-bold border border-emerald-400/70 flex items-center gap-2.5 transition-all cursor-pointer shadow-lg"
         >
-          <Smartphone className="w-4 h-4 text-amber-300 shrink-0" />
+          <Smartphone aria-hidden="true" className="w-4 h-4 text-amber-300 shrink-0" />
           <div className="text-left flex-1">
             <div>{tx('Instalar App en el Teléfono (PWA Offline)', 'Install App on Phone (Offline PWA)')}</div>
             <div className="text-[9px] text-teal-100 font-normal">
@@ -118,7 +118,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
               )}
             </div>
           </div>
-          <Download className="w-4 h-4 text-amber-300 shrink-0" />
+          <Download aria-hidden="true" className="w-4 h-4 text-amber-300 shrink-0" />
         </button>
       )}
 
@@ -128,22 +128,22 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-fadeIn"
         >
           <div
-            ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Instalar Señal Nativa"
+            ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="pwa-install-title"
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-xs rounded-3xl overflow-hidden bg-slate-900 border-2 border-teal-400 p-4 text-slate-100 shadow-2xl space-y-3"
           >
             <div className="flex items-center justify-between pb-2 border-b border-teal-800">
               <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-amber-400" />
-                <h4 className="text-xs font-black text-white uppercase">
+                <Smartphone aria-hidden="true" className="w-4 h-4 text-amber-400" />
+                <h2 id="pwa-install-title" className="text-xs font-black text-white uppercase">
                   {tx('INSTALAR EN TU CELULAR', 'INSTALL ON YOUR PHONE')}
-                </h4>
+                </h2>
               </div>
-              <button
+              <button type="button" aria-label={tx('Cerrar instrucciones de instalación', 'Close installation instructions')}
                 onClick={() => setShowHelperModal(false)}
                 className="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X aria-hidden="true" className="w-4 h-4" />
               </button>
             </div>
 
@@ -171,7 +171,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
                     'En iPhone / iPad (Safari): toca el botón Compartir ',
                     'On iPhone / iPad (Safari): tap the Share button '
                   )}
-                  <Share className="w-3 h-3 inline text-sky-400" />
+                  <Share aria-hidden="true" className="w-3 h-3 inline text-sky-400" />
                   {tx(
                     ' y elige "Agregar a Inicio".',
                     ' and select "Add to Home Screen".'
@@ -180,7 +180,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
               </div>
             </div>
 
-            <button
+            <button type="button"
               onClick={() => setShowHelperModal(false)}
               className="w-full py-2.5 rounded-xl game-btn-orange text-white text-xs font-black uppercase"
             >

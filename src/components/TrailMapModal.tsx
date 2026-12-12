@@ -168,11 +168,11 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
       : '/assets/aistudio/Buttons_with_padlocks_2b5ce3b6.jpg';
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Estaciones Digitales y Senderos', 'Digital Stations & Trail Map')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="trail-map-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Cabecera Oficial */}
         <div className="px-3.5 py-2.5 bg-surface-950 border-b border-teal-900/60">
-          <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('Estaciones Digitales y Senderos', 'Digital Stations & Trail Map')} subtitle={tx('Parque Botánico Municipal Barón Schuel', 'Barón Schuel Municipal Botanical Park')} icon={<Map aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+          <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="trail-map-title" title={tx('Estaciones Digitales y Senderos', 'Digital Stations & Trail Map')} subtitle={tx('Parque Botánico Municipal Barón Schuel', 'Barón Schuel Municipal Botanical Park')} icon={<Map aria-hidden="true" className="h-5 w-5" />} onClose={() => {
                   soundManager.playClick();
                   onClose();
                 }} /></div>
@@ -181,7 +181,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
           {/* Subheader info strip */}
           <div className="flex items-center justify-between text-[11px] text-teal-200/90 pt-1 border-t border-slate-800">
             <span className="flex items-center gap-1">
-              <Mountain className="w-3 h-3 text-amber-400" />
+              <Mountain aria-hidden="true" className="w-3 h-3 text-amber-400" />
               {tx('Altitud: 1334 - 1463 m.s.n.m.', 'Altitude: 1334 - 1463 m.a.s.l.')}
             </span>
             <span className="font-semibold text-amber-300">
@@ -193,7 +193,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
           <div className="mt-1.5 p-2 rounded-xl bg-teal-950/70 border border-teal-800/60">
             <div className="flex items-center justify-between text-[11px] font-bold mb-1">
               <span className="text-amber-300 flex items-center gap-1">
-                <Award className="w-3.5 h-3.5 text-amber-400" />
+                <Award aria-hidden="true" className="w-3.5 h-3.5 text-amber-400" />
                 {tx('Sello de Ruta Completa (8 Estaciones)', 'Complete Route Seal (8 Stations)')}
               </span>
               <span className={isRouteComplete ? 'text-emerald-300 font-extrabold' : 'text-teal-200'}>
@@ -208,14 +208,14 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
             </div>
 
             {isRouteComplete && (
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playSuccess();
                   setShowRareBirdsModal(true);
                 }}
                 className="min-h-11 min-w-11 mt-1.5 w-full py-1 px-2 rounded-lg bg-gradient-to-r from-amber-500/20 to-emerald-500/20 border border-amber-400/60 text-[11px] font-bold text-amber-300 flex items-center justify-center gap-1.5 "
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-amber-400" />
                 <span>
                   {tx('¡Sello Logrado! Ver Aves Raras: Urutaú y Jote Real', 'Seal Unlocked! View Rare Birds: Common Potoo & King Vulture')}
                 </span>
@@ -238,7 +238,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
               <div className="absolute inset-0 border-8 border-[#166534] pointer-events-none z-10" />
 
               {/* Vegetación de Yungas y Sendero Azul Serpenteante idéntico al Plano del Tablero de Miro */}
-              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <svg aria-hidden="true" className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <circle cx="24" cy="30" r="12" fill="#3F6212" opacity="0.35" />
                 <circle cx="66" cy="24" r="14" fill="#365314" opacity="0.35" />
                 <circle cx="32" cy="60" r="15" fill="#3F6212" opacity="0.35" />
@@ -276,7 +276,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
             const isDone = playerProfile.completedCheckpoints?.includes(cp.id);
 
             return (
-              <button
+              <button type="button"
                 key={cp.id}
                 onClick={() => {
                   soundManager.playClick();
@@ -312,7 +312,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
                 ? tx('🔒 Circuito 3D con Candados', '🔒 3D Padlock Circuit')
                 : tx('🧭 Plano de Senderos', '🧭 Physical Trail Plan')}
             </span>
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setMapVisualMode(prev => (prev === 'circuit_3d' ? 'physical_plan' : 'circuit_3d'));
@@ -357,14 +357,14 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
 
           <div className="space-y-2">
             <p className="flex items-center gap-1.5 text-xs font-bold text-teal-200">
-              {isCurrentCheckpointCompleted ? <CheckCircle className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+              {isCurrentCheckpointCompleted ? <CheckCircle aria-hidden="true" className="w-4 h-4" /> : <Clock aria-hidden="true" className="w-4 h-4" />}
               {isCurrentCheckpointCompleted ? tx('Completada ✓', 'Completed ✓') : tx('Pendiente', 'Pending')}
             </p>
             {isCurrentCheckpointCompleted ? <p className="text-xs text-emerald-200">{tx('Estación completada anteriormente', 'Station previously completed')}</p> :
-              <button onClick={handleOpenChallenge} className="min-h-11 w-full py-2.5 px-3 rounded-2xl game-btn-orange text-white text-xs font-black flex items-center justify-center gap-2">
-                <QrCode className="w-4 h-4" />{tx('Escanear QR de la estación', 'Scan the station QR')}
+              <button type="button" onClick={handleOpenChallenge} className="min-h-11 w-full py-2.5 px-3 rounded-2xl game-btn-orange text-white text-xs font-black flex items-center justify-center gap-2">
+                <QrCode aria-hidden="true" className="w-4 h-4" />{tx('Escanear QR de la estación', 'Scan the station QR')}
               </button>}
-            <button onClick={openPractice} className="ui-btn ui-btn-ghost w-full text-xs">
+            <button type="button" onClick={openPractice} className="ui-btn ui-btn-ghost w-full text-xs">
               {isCurrentCheckpointCompleted ? tx('Repasar en modo práctica (sin recompensa)', 'Review in practice mode (no reward)') : tx('Practicar sin QR (sin recompensa)', 'Practice without QR (no reward)')}
             </button>
           </div>
@@ -373,13 +373,13 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[11px] font-black text-teal-300 uppercase tracking-wider">
               <span className="flex items-center gap-1">
-                <Layers className="w-3 h-3 text-amber-400" />
+                <Layers aria-hidden="true" className="w-3 h-3 text-amber-400" />
                 {tx('3 Capas de Experiencia en esta Estación:', '3 Experience Layers at this Station:')}
               </span>
             </div>
 
             <div className="grid grid-cols-3 gap-1.5 bg-surface-900 p-1 rounded-2xl border border-teal-800/70">
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   setActiveStationLayer(1);
@@ -394,7 +394,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
                 <span className="text-[11px] font-bold opacity-80">{tx('Especies / RA', 'Species / AR')}</span>
               </button>
 
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   setActiveStationLayer(2);
@@ -409,7 +409,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
                 <span className="text-[11px] font-bold opacity-80">{tx('Ecología y Riesgo', 'Ecology & Risk')}</span>
               </button>
 
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   setActiveStationLayer(3);
@@ -430,7 +430,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
           {activeStationLayer === 1 && (
             <div className="space-y-2 animate-fadeIn">
               <div className="text-[11px] font-bold text-sky-300 flex items-center gap-1">
-                <Feather className="w-3 h-3" />
+                <Feather aria-hidden="true" className="w-3 h-3" />
                 <span>
                   {tx(
                     'Capa 1 (Descubrir): Visualiza e identifica las especies de esta estación:',
@@ -455,11 +455,11 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
                         <p className="text-[11px] text-slate-300 line-clamp-1">{bird.description}</p>
                       </div>
                     </div>
-                    <button
+                    <button type="button"
                       onClick={() => soundManager.playBirdSound(bird.common)}
                       className="min-h-11 min-w-11 px-2 py-1 rounded-lg bg-surface-900 hover:bg-slate-800 text-amber-300 border border-slate-700 text-[11px] font-black flex items-center gap-1 shrink-0"
                     >
-                      <Volume2 className="w-3 h-3" />
+                      <Volume2 aria-hidden="true" className="w-3 h-3" />
                       <span>{tx('Canto', 'Call')}</span>
                     </button>
                   </div>
@@ -467,7 +467,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
               </div>
 
               {onOpenXRVision && (
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     onClose();
@@ -475,7 +475,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
                   }}
                   className="min-h-11 min-w-11 w-full py-2.5 px-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs uppercase tracking-wide flex items-center justify-center gap-2 shadow-lg"
                 >
-                  <Binoculars className="w-4 h-4" />
+                  <Binoculars aria-hidden="true" className="w-4 h-4" />
                   <span>{tx('Abrir Visor de Realidad Aumentada (XR)', 'Open Augmented Reality (XR) Viewer')}</span>
                 </button>
               )}
@@ -490,11 +490,11 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
                   <span className="text-[11px] font-black text-teal-300 uppercase">
                     🌿 {tx('Función Ecológica en las Yungas:', 'Ecological Role in the Yungas:')}
                   </span>
-                  <button
+                  <button type="button"
                     onClick={() => soundManager.playBirdSound(stationContext.soundKey)}
                     className="min-h-11 min-w-11 px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black flex items-center gap-1"
                   >
-                    <Volume2 className="w-3 h-3" />
+                    <Volume2 aria-hidden="true" className="w-3 h-3" />
                     <span>{tx('Escuchar Bioacústica', 'Listen Bioacoustics')}</span>
                   </button>
                 </div>
@@ -505,7 +505,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
 
               <div className="p-2.5 rounded-2xl bg-rose-950/60 border border-rose-500/50 space-y-1">
                 <span className="text-[11px] font-black text-rose-300 uppercase flex items-center gap-1">
-                  <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
+                  <ShieldAlert aria-hidden="true" className="w-3.5 h-3.5 text-rose-400" />
                   <span>{tx('Riesgos de Conservación en el Entorno:', 'Conservation Risks in the Area:')}</span>
                 </span>
                 <p className="text-[11px] text-rose-100 leading-snug">
@@ -514,7 +514,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
               </div>
 
               {onOpenBirdsCatalog && (
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     onClose();
@@ -544,7 +544,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
               </div>
 
               {onOpenSquadsAndSeasons && (
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     onClose();
@@ -576,25 +576,25 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
           <div className="relative w-full max-w-xs max-h-[88vh] rounded-3xl overflow-hidden bg-surface-900 border border-amber-400 p-4 shadow-2xl flex flex-col">
             <div className="flex items-center justify-between pb-2 border-b border-teal-800">
               <div className="flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+                <Sparkles aria-hidden="true" className="w-4 h-4 text-amber-400" />
                 <h4 className="text-xs font-bold text-white uppercase">
                   {tx('Aves Raras Desbloqueadas', 'Unlocked Rare Birds')}
                 </h4>
               </div>
-              <button aria-label="Cerrar"
+              <button type="button" aria-label="Cerrar"
                 onClick={() => {
                   soundManager.playClick();
                   setShowRareBirdsModal(false);
                 }}
                 className="min-h-11 min-w-11 w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X aria-hidden="true" className="w-4 h-4" />
               </button>
             </div>
 
             <div className="flex gap-2 py-2">
               {RARE_BIRDS_DATA.map((bird) => (
-                <button
+                <button type="button"
                   key={bird.id}
                   onClick={() => {
                     soundManager.playBirdSound(bird.soundType || bird.id);
@@ -639,7 +639,7 @@ export const TrailMapModal: React.FC<TrailMapModalProps> = ({
             </div>
 
             <div className="pt-2">
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   setShowRareBirdsModal(false);

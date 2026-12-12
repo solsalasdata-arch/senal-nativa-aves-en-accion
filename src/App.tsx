@@ -22,6 +22,7 @@ import { savePendingStationToken, readPendingStationToken, clearPendingStationTo
 import { parseStationQr } from './utils/stationQr';
 import { ModalHeader } from './components/ui';
 import { useModalEscape } from './components/ui/useModalEscape';
+import { SkipToContent } from './components/SkipToContent';
 
 type ScreenId = 'screen1' | 'screen2' | 'screen3' | 'screen4';
 
@@ -200,6 +201,7 @@ export default function App() {
 
   return (
     <LanguageProvider>
+      <SkipToContent />
       <div className="flex h-[100dvh] w-full items-start justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-[#07241E] to-slate-950 p-0 select-none sm:h-auto sm:min-h-screen sm:items-center sm:p-4">
         {/* On mobile, the parent and the app share the same dynamic viewport height.
             Using min-h-screen (100vh) here would vertically center a 100dvh child
@@ -207,7 +209,7 @@ export default function App() {
         <div className="relative w-full max-w-[440px] h-[100dvh] sm:h-[880px] sm:max-h-[94vh] sm:rounded-[38px] overflow-hidden shadow-[0_0_60px_rgba(12,110,90,0.4)] border-0 sm:border-4 sm:border-teal-700/60 bg-slate-950 flex flex-col">
           <OfflineIndicator />
           {saveError && <div role="alert" className="absolute top-2 inset-x-2 z-[100] rounded-xl bg-red-950 border border-red-400 p-3 text-xs text-white">
-            {saveError}<button className="ml-2 underline min-h-11" onClick={clearSaveError}>Cerrar</button>
+            {saveError}<button type="button" className="ml-2 underline min-h-11" onClick={clearSaveError}>Cerrar</button>
           </div>}
           {/* Render Active Screen */}
           <div className="relative flex-1 w-full h-full overflow-hidden">
@@ -362,9 +364,9 @@ export default function App() {
 
         {/* MODAL DE CELEBRACIÓN: INSIGNIA OBSERVADOR DE DETALLES (10 ENTRADAS) */}
         {showDetailCelebration && (
-          <div ref={detailDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="¡OBSERVADOR DE DETALLES!" className="ui-overlay z-50 flex items-center justify-center p-3 animate-fadeIn">
+          <div ref={detailDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="detail-badge-title" className="ui-overlay z-50 flex items-center justify-center p-3 animate-fadeIn">
             <div className="ui-card pb-safe relative w-full max-w-sm overflow-y-auto max-h-[100dvh] text-center space-y-3 shadow-xl">
-              <div className="pt-safe"><ModalHeader title="¡OBSERVADOR DE DETALLES!" subtitle="Parque Botánico Barón Schuel" onClose={() => {
+              <div className="pt-safe"><ModalHeader titleId="detail-badge-title" title="¡OBSERVADOR DE DETALLES!" subtitle="Parque Botánico Barón Schuel" onClose={() => {
                   soundManager.playClick();
                   setShowDetailCelebration(false);
                 }} /></div>
@@ -375,9 +377,9 @@ export default function App() {
                 <span className="text-[11px] font-black text-teal-300 uppercase tracking-widest block">
                   PARQUE BOTÁNICO BARÓN SCHUEL
                 </span>
-                <h4 className="text-base font-black text-amber-300 mt-0.5">
+                <p className="text-base font-black text-amber-300 mt-0.5">
                   ¡OBSERVADOR DE DETALLES!
-                </h4>
+                </p>
               </div>
               <p className="text-xs text-slate-200 leading-snug">
                 ¡Felicitaciones, <strong>{activeProfile.name}</strong>! Has completado 10 registros científicos con los 4 toques en tu Diario de Campo.
@@ -385,7 +387,7 @@ export default function App() {
               <div className="p-2.5 rounded-xl bg-amber-950/70 border border-amber-600/50 text-[11px] font-bold text-amber-200">
                 +100 XP y Medalla Dorada de Detalle concedida
               </div>
-              <button
+              <button type="button"
                 onClick={() => {
                   soundManager.playClick();
                   setShowDetailCelebration(false);

@@ -3,16 +3,17 @@ import { useModalEscape } from './ui/useModalEscape';
 
 function LoadingDialog({ onClose }: { onClose: () => void }) {
   const dialogRef = useModalEscape(true, onClose);
-  return <div ref={dialogRef} tabIndex={-1} className="ui-overlay z-50 grid place-content-center gap-3 text-center" role="dialog" aria-modal="true" aria-label="Cargando">
-    <p role="status">Cargando…</p>
+  return <div ref={dialogRef} tabIndex={-1} className="ui-overlay z-50 grid place-content-center gap-3 text-center" role="dialog" aria-modal="true" aria-labelledby="lazy-loading-title">
+    <h2 id="lazy-loading-title"><span role="status">Cargando…</span></h2>
     <button type="button" onClick={onClose}>Cancelar</button>
   </div>;
 }
 
 function LoadErrorDialog({ onClose, onRetry }: { onClose: () => void; onRetry: () => void }) {
   const dialogRef = useModalEscape(true, onClose);
-  return <div ref={dialogRef} tabIndex={-1} className="ui-overlay z-50 grid place-content-center gap-3 p-4 text-center" role="alertdialog" aria-modal="true" aria-label="No se pudo cargar esta sección">
-    <p>No se pudo cargar esta sección. Revisá la conexión e intentá de nuevo. Si el error continúa, volvé a cargar la página.</p>
+  return <div ref={dialogRef} tabIndex={-1} className="ui-overlay z-50 grid place-content-center gap-3 p-4 text-center" role="alertdialog" aria-modal="true" aria-labelledby="lazy-error-title" aria-describedby="lazy-error-description">
+    <h2 id="lazy-error-title">No se pudo cargar esta sección</h2>
+    <p id="lazy-error-description">Revisá la conexión e intentá de nuevo. Si el error continúa, volvé a cargar la página.</p>
     <button type="button" onClick={onClose}>Cerrar</button>
     <button type="button" onClick={onRetry}>Reintentar</button>
   </div>;

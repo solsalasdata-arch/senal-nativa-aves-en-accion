@@ -102,11 +102,11 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   };
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="TIENDA BOTÁNICA SCHUEL" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="shop-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* Header */}
         <div className="px-4 py-3 bg-surface-950 border-b border-teal-900/60 shrink-0">
-          <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title="TIENDA BOTÁNICA SCHUEL" subtitle="Ropa de Avatar, Kiosco de Souvenirs y Sobres" icon={<ShoppingBag aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+          <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="shop-title" title="TIENDA BOTÁNICA SCHUEL" subtitle="Ropa de Avatar, Kiosco de Souvenirs y Sobres" icon={<ShoppingBag aria-hidden="true" className="h-5 w-5" />} onClose={() => {
                 soundManager.playClick();
                 onClose();
               }} /></div>
@@ -147,7 +147,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
           {/* Section Switcher: Tienda de Ropa | Tienda de Souvenirs | Sobres de Siluetas */}
           <div className="grid grid-cols-3 gap-1 p-1 bg-surface-900 rounded-xl border border-teal-900/80 mt-2 text-[11px] font-black">
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveSection('gear');
@@ -160,7 +160,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             >
               <span>🧢 Ropa y Equipo</span>
             </button>
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveSection('souvenirs');
@@ -173,7 +173,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             >
               <span>🎁 Souvenirs</span>
             </button>
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setActiveSection('packs');
@@ -184,7 +184,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <PackageOpen className="w-3 h-3" />
+              <PackageOpen aria-hidden="true" className="w-3 h-3" />
               <span>Sobres</span>
             </button>
           </div>
@@ -252,7 +252,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
                   <div className="shrink-0">
                     {isPurchased ? (
-                      <button
+                      <button type="button"
                         onClick={() => {
                           soundManager.playClick();
                           onEquipItem(item.id, 0);
@@ -263,11 +263,11 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                             : 'bg-slate-800 text-teal-200 border-teal-600 hover:bg-teal-900'
                         }`}
                       >
-                        <Check className="w-3.5 h-3.5" />
+                        <Check aria-hidden="true" className="w-3.5 h-3.5" />
                         <span>{isEquipped ? 'Equipada' : 'Equipar'}</span>
                       </button>
                     ) : (
-                      <button
+                      <button type="button"
                         disabled={!canAfford}
                         onClick={() => {
                           const result = onEquipItem(item.id, item.cost);
@@ -279,7 +279,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                             : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed flex items-center gap-1'
                         }`}
                       >
-                        {!canAfford && <Lock className="w-3 h-3" />}
+                        {!canAfford && <Lock aria-hidden="true" className="w-3 h-3" />}
                         <span>{canAfford ? 'Comprar' : `${item.cost} XP`}</span>
                       </button>
                     )}
@@ -327,7 +327,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     <div className="text-[11px] font-black text-amber-300 my-1">
                       ⭐ {souv.cost} XP
                     </div>
-                    <button
+                    <button type="button"
                       disabled={isReserved || !canAfford}
                       onClick={() => handleReserveSouvenir(souv.id, souv.cost)}
                       className={`min-h-11 min-w-11 w-full py-1 rounded-lg text-[11px] font-black uppercase ${
@@ -402,7 +402,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       >
                         <span>{b.silhouetteIcon}</span>
                         <span className="truncate">{b.commonName}</span>
-                        {isAdded && <Check className="w-3 h-3 text-emerald-400 shrink-0 ml-auto" />}
+                        {isAdded && <Check aria-hidden="true" className="w-3 h-3 text-emerald-400 shrink-0 ml-auto" />}
                       </div>
                     );
                   })}
@@ -412,7 +412,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               {/* 2 Redemption Options for Sobre Selva Montana (100 XP) */}
               <div className="space-y-2 pt-1">
                 {/* Option 1: Add 3 new silhouettes to catalog */}
-                <button
+                <button type="button"
                   disabled={!canAffordPack || remainingPackBirds.length === 0}
                   onClick={() => handleOpenPack('silhouettes')}
                   className={`min-h-11 min-w-11 w-full py-3 px-3 rounded-2xl text-xs font-black uppercase tracking-wide flex items-center justify-between transition-all ${
@@ -422,7 +422,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   }`}
                 >
                   <span className="flex items-center gap-1.5 text-left">
-                    <PackageOpen className="w-4 h-4 shrink-0" />
+                    <PackageOpen aria-hidden="true" className="w-4 h-4 shrink-0" />
                     <span>
                       {remainingPackBirds.length > 0
                         ? 'Abrir Sobre: +3 Nuevas Siluetas al Catálogo'
@@ -435,7 +435,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 </button>
 
                 {/* Option 2: Reveal 2 free hints in Silueta Misteriosa */}
-                <button
+                <button type="button"
                   disabled={!canAffordPack}
                   onClick={() => handleOpenPack('hints')}
                   className={`min-h-11 min-w-11 w-full py-2.5 px-3 rounded-2xl text-xs font-black uppercase tracking-wide flex items-center justify-between transition-all border ${
@@ -445,7 +445,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   }`}
                 >
                   <span className="flex items-center gap-1.5 text-left">
-                    <Sparkles className="w-4 h-4 shrink-0" />
+                    <Sparkles aria-hidden="true" className="w-4 h-4 shrink-0" />
                     <span>Canjear Sobre: Revelar +2 Pistas Gratis</span>
                   </span>
                   <span className="px-2 py-0.5 rounded bg-emerald-950/20 text-emerald-950 text-[11px] shrink-0 font-black">
@@ -466,10 +466,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-emerald-950 border border-amber-400 text-white space-y-2 animate-fadeIn shadow-xl">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black text-amber-300 uppercase flex items-center gap-1.5">
-                    <Award className="w-4 h-4" />
+                    <Award aria-hidden="true" className="w-4 h-4" />
                     ¡SOBRE SELVA MONTANA ABIERTO!
                   </span>
-                  <button
+                  <button type="button"
                     onClick={() => setPackRevealResult(null)}
                     className="min-h-11 min-w-11 text-slate-400 hover:text-white text-xs"
                   >
@@ -504,7 +504,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 )}
 
                 {onOpenBirdsCatalog && (
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -512,7 +512,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     }}
                     className="min-h-11 min-w-11 w-full py-2 rounded-xl game-btn-orange text-white text-[11px] font-black uppercase flex items-center justify-center gap-1.5 mt-1"
                   >
-                    <Eye className="w-3.5 h-3.5" />
+                    <Eye aria-hidden="true" className="w-3.5 h-3.5" />
                     <span>Ir al Catálogo de Aves Ahora</span>
                   </button>
                 )}

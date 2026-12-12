@@ -56,9 +56,9 @@ export function BackupRecovery({ profile, onRestore }: {
       Incluir fotografías
     </label>
     <p className="text-xs text-ink-muted">{includePhotos ? 'Se incluirán las fotografías si todas pueden leerse del dispositivo.' : 'Sin fotografías: solo se guardarán identificadores locales, que no recuperan imágenes en otro dispositivo.'}</p>
-    <Button fullWidth disabled={busy} onClick={exportBackup} icon={<Download className="h-4 w-4" />}>Exportar JSON</Button>
+    <Button fullWidth disabled={busy} onClick={exportBackup} icon={<Download aria-hidden="true" className="h-4 w-4" />}>Exportar JSON</Button>
     <label className="block space-y-2 text-xs">
-      <span className="flex items-center gap-2"><Upload className="h-4 w-4" />Elegir respaldo para restaurar</span>
+      <span className="flex items-center gap-2"><Upload aria-hidden="true" className="h-4 w-4" />Elegir respaldo para restaurar</span>
       <input type="file" accept=".json,application/json" disabled={busy} className="block w-full min-h-11" onChange={async e => {
         const file = e.target.files?.[0];
         e.target.value = '';

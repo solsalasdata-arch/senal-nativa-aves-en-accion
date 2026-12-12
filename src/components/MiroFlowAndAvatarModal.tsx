@@ -139,16 +139,16 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
   const activeAngleInfo = studyAngles.find(a => a.id === selectedStudyAngle) || studyAngles[0];
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tx('Perfil y avatar', 'Profile and avatar')} className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="player-avatar-title" className="ui-overlay z-50 flex items-center justify-center sm:p-3 animate-fadeIn">
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-900 text-ink sm:max-h-[94dvh] sm:max-w-md sm:rounded-3xl sm:border sm:border-white/20 shadow-xl">
         {/* TOP NAVIGATION SWITCHER */}
-        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader title={tx('Perfil y avatar', 'Profile and avatar')} subtitle={tx('Tu explorador y tus compañeros', 'Your explorer and companions')} icon={<User aria-hidden="true" className="h-5 w-5" />} onClose={() => {
+        <div className="pt-safe shrink-0 bg-forest-950"><ModalHeader titleId="player-avatar-title" title={tx('Perfil y avatar', 'Profile and avatar')} subtitle={tx('Tu explorador y tus compañeros', 'Your explorer and companions')} icon={<User aria-hidden="true" className="h-5 w-5" />} onClose={() => {
               soundManager.playClick();
               onClose();
             }} /></div>
         <div className="px-3 py-2.5 bg-surface-950 border-b border-teal-900/80 flex items-center justify-between gap-1.5 shrink-0">
           <div className="flex items-center gap-1 bg-surface-900 p-1 rounded-xl border border-teal-800/60 flex-1">
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setTopSection('yo_jugadores');
@@ -159,11 +159,11 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   : 'text-teal-200 hover:text-white'
               }`}
             >
-              <User className="w-3 h-3" />
+              <User aria-hidden="true" className="w-3 h-3" />
               <span>{tx('YO / JUGADORES', 'ME / PLAYERS')}</span>
             </button>
 
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setTopSection('character_study');
@@ -174,11 +174,11 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   : 'text-teal-200 hover:text-white'
               }`}
             >
-              <Eye className="w-3 h-3" />
+              <Eye aria-hidden="true" className="w-3 h-3" />
               <span>{tx('ESTUDIO 3D', '3D STUDY')}</span>
             </button>
 
-            {isAdmin && <button
+            {isAdmin && <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 setTopSection('miro_flow');
@@ -189,7 +189,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   : 'text-teal-200 hover:text-white'
               }`}
             >
-              <Layers className="w-3 h-3" />
+              <Layers aria-hidden="true" className="w-3 h-3" />
               <span>{tx('FLUJO MIRO', 'MIRO FLOW')}</span>
             </button>}
           </div>
@@ -220,7 +220,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
             {/* Cabecera Superior Estilo Pokémon GO / Miro: Pestañas "YO" | "JUGADORES" + Logo "AVES EN ACCIÓN" */}
             <div className="relative z-10 flex items-center justify-between border-b-2 border-amber-700/20 pb-2">
               <div className="flex items-center gap-4">
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     setProfileSubTab('yo');
@@ -233,7 +233,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                 >
                   {tx('YO', 'ME')}
                 </button>
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     setProfileSubTab('jugadores');
@@ -272,12 +272,12 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                     </div>
                     <div className="text-xs font-extrabold text-amber-700 mt-0.5 flex items-center gap-1">
                       <span>&amp; {companionShortName}</span>
-                      <button aria-label={tx('Escuchar canto de tu ave compañera', 'Listen to your companion bird call')}
+                      <button type="button" aria-label={tx('Escuchar canto de tu ave compañera', 'Listen to your companion bird call')}
                         onClick={() => soundManager.playBirdSound(activeProfile.favoriteBird)}
                         className="min-h-11 min-w-11 w-5 h-5 rounded-full bg-amber-400/80 hover:bg-amber-400 text-slate-950 flex items-center justify-center shadow"
                         title={tx('Escuchar canto de tu ave compañera', 'Listen to your companion bird call')}
                       >
-                        <Volume2 className="w-3 h-3" />
+                        <Volume2 aria-hidden="true" className="w-3 h-3" />
                       </button>
                     </div>
                   </div>
@@ -319,7 +319,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                         );
                       })()}
                       <div className="absolute top-1.5 right-1.5 flex gap-1">
-                        <button
+                        <button type="button"
                           onClick={() => {
                             soundManager.playClick();
                             setSelectedStudyAngle(
@@ -362,7 +362,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
 
                     {/* 3 Botones Circulares Oficiales del Prototipo: HISTORIAL DE AVES | DIARIO | ACCESORIOS */}
                     <div className="grid grid-cols-1 min-[440px]:grid-cols-3 gap-1 w-full pt-0.5">
-                      <button
+                      <button type="button"
                         onClick={() => {
                           soundManager.playClick();
                           setSelectedStudyAngle(
@@ -372,13 +372,13 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                         className="min-h-11 min-w-11 flex flex-col items-center px-0.5 py-1 min-w-0 rounded-xl bg-teal-700 hover:bg-teal-600 text-white border border-amber-300 shadow"
                         title={tx('Historial de Aves', 'Bird History')}
                       >
-                        <BookOpen className="w-3.5 h-3.5 text-amber-300" />
+                        <BookOpen aria-hidden="true" className="w-3.5 h-3.5 text-amber-300" />
                         <span className="text-[11px] min-[400px]:text-[11px] tracking-tighter min-[400px]:tracking-normal font-black uppercase leading-tight mt-0.5 text-center">
                           {tx('HISTORIAL', 'BIRDS')}
                         </span>
                       </button>
 
-                      <button
+                      <button type="button"
                         onClick={() => {
                           soundManager.playClick();
                           onClose();
@@ -387,13 +387,13 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                         className="min-h-11 min-w-11 flex flex-col items-center px-0.5 py-1 min-w-0 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-700 shadow"
                         title={tx('Diario de Aventuras', 'Adventure Diary')}
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
                         <span className="text-[11px] min-[400px]:text-[11px] tracking-tighter min-[400px]:tracking-normal font-black uppercase leading-tight mt-0.5 text-center">
                           {tx('DIARIO', 'DIARY')}
                         </span>
                       </button>
 
-                      <button
+                      <button type="button"
                         onClick={() => {
                           soundManager.playClick();
                           onClose();
@@ -402,7 +402,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                         className="min-h-11 min-w-11 flex flex-col items-center px-0.5 py-1 min-w-0 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-amber-200 border border-amber-400 shadow"
                         title={tx('Tienda de Ropa y Accesorios', 'Clothing & Accessories Shop')}
                       >
-                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <ShoppingBag aria-hidden="true" className="w-3.5 h-3.5" />
                         <span className="text-[11px] min-[400px]:text-[11px] tracking-tighter min-[400px]:tracking-normal font-black uppercase leading-tight mt-0.5 text-center">
                           {tx('ACCESORIOS', 'GEAR')}
                         </span>
@@ -425,7 +425,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                     {COMPANION_BIRDS_OPTIONS.map((bird) => {
                       const isSelected = activeProfile.favoriteBird === bird.name;
                       return (
-                        <button
+                        <button type="button"
                           key={bird.name}
                           onClick={() => {
                             soundManager.playBirdSound(bird.name);
@@ -438,7 +438,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                           }`}
                         >
                           <span>{bird.name}</span>
-                          {isSelected && <Check className="w-3 h-3 text-amber-300" />}
+                          {isSelected && <Check aria-hidden="true" className="w-3 h-3 text-amber-300" />}
                         </button>
                       );
                     })}
@@ -454,7 +454,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                         {EXPLORER_AVATARS.map((av) => {
                           const isCurrent = activeProfile.avatarId === av.id;
                           return (
-                            <button
+                            <button type="button"
                               key={av.id}
                               onClick={() => {
                                 soundManager.playClick();
@@ -503,7 +503,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                     </div>
                   </div>
 
-                  <button aria-label={tx('Ir a Avistamiento XR con Prismáticos', 'Go to XR Sighting with Binoculars')}
+                  <button type="button" aria-label={tx('Ir a Avistamiento XR con Prismáticos', 'Go to XR Sighting with Binoculars')}
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -512,7 +512,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                     className="min-h-11 min-w-11 w-11 h-11 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 border border-slate-900 shadow-lg flex items-center justify-center active:scale-95 transition-transform"
                     title={tx('Ir a Avistamiento XR con Prismáticos', 'Go to XR Sighting with Binoculars')}
                   >
-                    <Binoculars className="w-5 h-5 stroke-[2.5]" />
+                    <Binoculars aria-hidden="true" className="w-5 h-5 stroke-[2.5]" />
                   </button>
                 </div>
               </>
@@ -567,7 +567,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                 </div>
 
                 <div className="space-y-2 pt-2 border-t border-amber-800/20">
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -575,11 +575,11 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                     }}
                     className="min-h-11 min-w-11 w-full py-2.5 px-3 rounded-2xl bg-emerald-900 hover:bg-emerald-800 text-amber-300 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg"
                   >
-                    <Users className="w-4 h-4" />
+                    <Users aria-hidden="true" className="w-4 h-4" />
                     <span>{tx('Ver Cuadrillas Escolares y Ranking Amigable', 'View School Squads & Friendly Ranking')}</span>
                   </button>
 
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -612,11 +612,11 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   Chinchero Chico (Lepidocolaptes angustirostris) · Furnariidae
                 </p>
               </div>
-              <button
+              <button type="button"
                 onClick={() => soundManager.playChincheroCall()}
                 className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] flex items-center gap-1 shadow"
               >
-                <Volume2 className="w-3.5 h-3.5" />
+                <Volume2 aria-hidden="true" className="w-3.5 h-3.5" />
                 <span>{tx('Trino', 'Trill')}</span>
               </button>
             </div>
@@ -626,7 +626,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
               {studyAngles.map((ang) => {
                 const isSelected = selectedStudyAngle === ang.id;
                 return (
-                  <button
+                  <button type="button"
                     key={ang.id}
                     onClick={() => {
                       soundManager.playClick();
@@ -665,7 +665,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
             </div>
 
             {/* Botón directo para probar el modelo en el Visor de Realidad Aumentada */}
-            <button
+            <button type="button"
               onClick={() => {
                 soundManager.playClick();
                 onClose();
@@ -673,7 +673,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
               }}
               className="w-full py-3 rounded-2xl game-btn-orange text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl"
             >
-              <Binoculars className="w-4 h-4" />
+              <Binoculars aria-hidden="true" className="w-4 h-4" />
               <span>{tx('Abrir Chinchero Chico en Visor XR', 'Open Narrow-billed Woodcreeper in XR')}</span>
             </button>
           </div>
@@ -698,7 +698,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
 
               {/* Las 3 Capas Clickeables */}
               <div className="grid grid-cols-1 gap-1.5 pt-1">
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     onClose();
@@ -717,10 +717,10 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                       )}
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-sky-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight aria-hidden="true" className="w-4 h-4 text-sky-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                 </button>
 
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     onClose();
@@ -739,10 +739,10 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                       )}
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-amber-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight aria-hidden="true" className="w-4 h-4 text-amber-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                 </button>
 
-                <button
+                <button type="button"
                   onClick={() => {
                     soundManager.playClick();
                     onClose();
@@ -761,7 +761,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                       )}
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-emerald-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight aria-hidden="true" className="w-4 h-4 text-emerald-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
             </div>
@@ -775,7 +775,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
               <div className="space-y-1.5 text-[10px]">
                 {/* Fila 1: Pantallas 1 -> 2 -> 3 */}
                 <div className="grid grid-cols-3 gap-1.5 items-center">
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -785,7 +785,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   >
                     1. {tx('Portada', 'Splash')}
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -795,7 +795,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   >
                     2. {tx('Selector / Foto', 'Player / Photo')}
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -811,7 +811,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
 
                 {/* Fila 2: Menú Principal + Perfil YO/JUGADORES */}
                 <div className="grid grid-cols-2 gap-1.5">
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -821,7 +821,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   >
                     4. {tx('Menú Principal (Hub)', 'Main Menu (Hub)')}
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       setTopSection('yo_jugadores');
@@ -836,7 +836,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
 
                 {/* Fila 3: Los 4 Módulos Conectados + Consignas y Cuadrillas */}
                 <div className="grid grid-cols-2 gap-1.5">
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -846,7 +846,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   >
                     🗺️ {tx('Mapas y 8 Estaciones', 'Trail Map & 8 Stations')}
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -856,7 +856,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   >
                     🔭 {tx('Avistamiento XR + Foto', 'XR Sighting + Photo')}
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -866,7 +866,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                   >
                     🦜 {tx('Aves · Siluetas · Cantos', 'Birds · Silhouettes · Calls')}
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       soundManager.playClick();
                       onClose();
@@ -891,11 +891,11 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                     {tx('Explora cada vista original del flujo de diseño', 'Explore every original screen from the design flow')}
                   </span>
                 </div>
-                <button
+                <button type="button"
                   onClick={() => setZoomBoard(!zoomBoard)}
                   className="px-2 py-1 rounded-lg bg-slate-800 text-teal-300 text-[10px] font-bold flex items-center gap-1"
                 >
-                  {zoomBoard ? <ZoomOut className="w-3 h-3" /> : <ZoomIn className="w-3 h-3" />}
+                  {zoomBoard ? <ZoomOut aria-hidden="true" className="w-3 h-3" /> : <ZoomIn aria-hidden="true" className="w-3 h-3" />}
                   <span>{zoomBoard ? tx('Ajustar', 'Fit') : tx('Ampliar', 'Zoom')}</span>
                 </button>
               </div>
@@ -997,7 +997,7 @@ export const MiroFlowAndAvatarModal: React.FC<MiroFlowAndAvatarModalProps> = ({
                     action: () => { onClose(); onOpenSquads(); }
                   }
                 ].map((item, idx) => (
-                  <button
+                  <button type="button"
                     key={idx}
                     onClick={() => {
                       soundManager.playClick();

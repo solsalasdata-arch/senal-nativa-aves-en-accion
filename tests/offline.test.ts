@@ -76,6 +76,15 @@ test('worker caches a complete shell, the AR assets and only deletes old app cac
   assert.equal(await range?.text(), '/ar');
 });
 
+test('crawler files bypass the app navigation fallback', () => {
+  const sw = offlineWorker();
+  for (const pathname of ['/robots.txt', '/sitemap.xml']) {
+    for (const mode of ['navigate', 'cors']) {
+      assert.equal(sw.fetch({ url: origin + pathname, method: 'GET', headers: new Headers(), mode }), undefined);
+    }
+  }
+});
+
 test('MindAR availability uses a cached GET and rejects HTML and unavailable targets', async t => {
   const sw = offlineWorker();
   await sw.lifetime('install');

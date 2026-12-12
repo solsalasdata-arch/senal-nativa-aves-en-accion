@@ -15,7 +15,7 @@
 .sn-landing * {
   box-sizing: border-box;
 }
-.sn-landing a {
+.sn-landing a:not(.skip-link) {
   color: inherit;
   text-decoration: none;
 }
